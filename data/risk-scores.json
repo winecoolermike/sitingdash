@@ -2,16 +2,22 @@
  "name": "sitingdash-risk-scores",
  "label": "SitingDash estimate (inference)",
  "rubric": "data/risk-rubric.json",
- "rubricVersion": "1.0.0",
+ "rubricVersion": "1.1.0",
  "builtOn": "2026-11-26 PT",
- "feedGeneratedAt": "2026-11-26T00:00:00Z",
+ "feedGeneratedAt": {
+  "data/ohio-pilot.json": "2026-11-26T00:00:00Z",
+  "data/ohio-phase2.json": "2026-11-26T22:30:51Z"
+ },
  "overall": {
-  "score": 59,
+  "score": 51,
+  "mean": 50.75,
   "level": "Elevated",
   "method": "Ohio pilot score = unweighted mean of the county scores (each county counts equally), rounded half up to a whole number, then mapped to the same five levels.",
   "counties": {
    "licking-oh": 65,
-   "delaware-oh": 52
+   "delaware-oh": 52,
+   "franklin-oh": 50,
+   "union-oh": 36
   }
  },
  "counties": {
@@ -217,7 +223,7 @@
     {
      "id": "opposition_sentiment",
      "label": "Opposition sentiment share",
-     "explain": "Share of sentiment-timeline entries whose tone contains 'oppos' (oppose, opposed, strongly_opposed …), each entry weighted by its confidence multiplier, times the maximum. Tone calls are SitingIntel analyst inferences.",
+     "explain": "Share of sentiment-timeline entries whose tone contains 'oppos' (oppose, opposed, strongly_opposed …) or is 'negative' (the Franklin and Union feed's word for the same call; added in rubric 1.1.0, no weight or cap changed), each entry weighted by its confidence multiplier, times the maximum. Tone calls are SitingIntel analyst inferences.",
      "cap": 13,
      "raw": 7.7,
      "points": 7.7,
@@ -481,7 +487,7 @@
     {
      "id": "opposition_sentiment",
      "label": "Opposition sentiment share",
-     "explain": "Share of sentiment-timeline entries whose tone contains 'oppos' (oppose, opposed, strongly_opposed …), each entry weighted by its confidence multiplier, times the maximum. Tone calls are SitingIntel analyst inferences.",
+     "explain": "Share of sentiment-timeline entries whose tone contains 'oppos' (oppose, opposed, strongly_opposed …) or is 'negative' (the Franklin and Union feed's word for the same call; added in rubric 1.1.0, no weight or cap changed), each entry weighted by its confidence multiplier, times the maximum. Tone calls are SitingIntel analyst inferences.",
      "cap": 13,
      "raw": 8.08,
      "points": 8.08,
@@ -572,6 +578,445 @@
     }
    ],
    "plain": "Driven mostly by 2 enacted moratoria or bans (1 unconfirmed, counted at half weight); also 12 of 19 sentiment entries lean opposed and 1 ballot ban measure (passed or pending)."
+  },
+  "franklin-oh": {
+   "county": "franklin-oh",
+   "name": "Franklin County",
+   "score": 50,
+   "level": "Elevated",
+   "components": [
+    {
+     "id": "enacted_restrictions",
+     "label": "Enacted moratoria and bans",
+     "explain": "Regulatory actions of type moratorium or zoning_ban whose status is in_effect.",
+     "cap": 25,
+     "raw": 45.0,
+     "points": 25,
+     "capped": true,
+     "inputs": [
+      {
+       "id": "franklin-oh-action-01",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 10.0,
+       "base": 10
+      },
+      {
+       "id": "franklin-oh-action-02",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 10.0,
+       "base": 10
+      },
+      {
+       "id": "franklin-oh-action-03",
+       "class": "unconfirmed",
+       "mult": 0.5,
+       "points": 5.0,
+       "base": 10
+      },
+      {
+       "id": "franklin-oh-action-04",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 10.0,
+       "base": 10
+      },
+      {
+       "id": "franklin-oh-action-05",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 10.0,
+       "base": 10
+      }
+     ],
+     "detail": null,
+     "noun": [
+      "enacted moratorium or ban",
+      "enacted moratoria or bans"
+     ]
+    },
+    {
+     "id": "pending_restrictions",
+     "label": "Pending or unverified moratoria and bans",
+     "explain": "Regulatory actions of type moratorium or zoning_ban whose status is pending, proposed or unverified.",
+     "cap": 10,
+     "raw": 0.0,
+     "points": 0.0,
+     "capped": false,
+     "inputs": [],
+     "detail": null,
+     "noun": [
+      "pending or unverified moratorium",
+      "pending or unverified moratoria"
+     ]
+    },
+    {
+     "id": "ballot_bans",
+     "label": "Ballot measures to ban data centers",
+     "explain": "Ballot measures whose title says ban or prohibit: passed = 8 points, pending (not yet voted) = 3 points.",
+     "cap": 20,
+     "raw": 0.0,
+     "points": 0.0,
+     "capped": false,
+     "inputs": [],
+     "detail": null,
+     "noun": [
+      "ballot ban measure (passed or pending)",
+      "ballot ban measures (passed or pending)"
+     ]
+    },
+    {
+     "id": "denials",
+     "label": "Denials, withdrawals and blocked projects",
+     "explain": "Project outcomes with status denied (6), moratorium (project held by a moratorium, 4) or withdrawn (3); zoning map amendments or rezonings denied (3).",
+     "cap": 12,
+     "raw": 4.0,
+     "points": 4.0,
+     "capped": false,
+     "inputs": [
+      {
+       "id": "franklin-oh-outcome-05",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 4.0,
+       "base": 4
+      }
+     ],
+     "detail": null,
+     "noun": [
+      "denied, withdrawn or blocked item",
+      "denied, withdrawn or blocked items"
+     ]
+    },
+    {
+     "id": "appeals",
+     "label": "Appeals and litigation",
+     "explain": "Red flags rated under severity rule H4 (litigation or an appeal affecting a project).",
+     "cap": 10,
+     "raw": 5.0,
+     "points": 5.0,
+     "capped": false,
+     "inputs": [
+      {
+       "id": "franklin-oh-flag-03",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 5.0,
+       "base": 5
+      }
+     ],
+     "detail": null,
+     "noun": [
+      "appeal or litigation flag",
+      "appeal or litigation flags"
+     ]
+    },
+    {
+     "id": "flag_severity",
+     "label": "Other rated red flags",
+     "explain": "Red flags by severity, excluding H4 flags already counted under appeals: high 3, medium 1.5, low 0.5. Unrated flags score 0.",
+     "cap": 10,
+     "raw": 7.5,
+     "points": 7.5,
+     "capped": false,
+     "inputs": [
+      {
+       "id": "franklin-oh-flag-01",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 3.0,
+       "base": 3
+      },
+      {
+       "id": "franklin-oh-flag-02",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 3.0,
+       "base": 3
+      },
+      {
+       "id": "franklin-oh-flag-04",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 1.5,
+       "base": 1.5
+      }
+     ],
+     "detail": null,
+     "noun": [
+      "rated red flag",
+      "rated red flags"
+     ]
+    },
+    {
+     "id": "opposition_sentiment",
+     "label": "Opposition sentiment share",
+     "explain": "Share of sentiment-timeline entries whose tone contains 'oppos' (oppose, opposed, strongly_opposed …) or is 'negative' (the Franklin and Union feed's word for the same call; added in rubric 1.1.0, no weight or cap changed), each entry weighted by its confidence multiplier, times the maximum. Tone calls are SitingIntel analyst inferences.",
+     "cap": 13,
+     "raw": 8.86,
+     "points": 8.86,
+     "capped": false,
+     "inputs": [
+      {
+       "id": "franklin-oh-sentiment-02",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "franklin-oh-sentiment-04",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "franklin-oh-sentiment-05",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "franklin-oh-sentiment-06",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "franklin-oh-sentiment-07",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "franklin-oh-sentiment-08",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "franklin-oh-sentiment-11",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "franklin-oh-sentiment-12",
+       "class": "unconfirmed",
+       "mult": 0.5,
+       "points": null
+      }
+     ],
+     "detail": {
+      "matched": 8,
+      "of": 12,
+      "weightedShare": 0.6818
+     },
+     "noun": [
+      "sentiment entry",
+      "sentiment entries"
+     ]
+    }
+   ],
+   "plain": "Driven mostly by 5 enacted moratoria or bans (1 unconfirmed, counted at half weight); also 8 of 12 sentiment entries lean opposed and 3 rated red flags."
+  },
+  "union-oh": {
+   "county": "union-oh",
+   "name": "Union County",
+   "score": 36,
+   "level": "Guarded",
+   "components": [
+    {
+     "id": "enacted_restrictions",
+     "label": "Enacted moratoria and bans",
+     "explain": "Regulatory actions of type moratorium or zoning_ban whose status is in_effect.",
+     "cap": 25,
+     "raw": 20.0,
+     "points": 20.0,
+     "capped": false,
+     "inputs": [
+      {
+       "id": "union-oh-action-03",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 10.0,
+       "base": 10
+      },
+      {
+       "id": "union-oh-action-05",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 10.0,
+       "base": 10
+      }
+     ],
+     "detail": null,
+     "noun": [
+      "enacted moratorium or ban",
+      "enacted moratoria or bans"
+     ]
+    },
+    {
+     "id": "pending_restrictions",
+     "label": "Pending or unverified moratoria and bans",
+     "explain": "Regulatory actions of type moratorium or zoning_ban whose status is pending, proposed or unverified.",
+     "cap": 10,
+     "raw": 0.0,
+     "points": 0.0,
+     "capped": false,
+     "inputs": [],
+     "detail": null,
+     "noun": [
+      "pending or unverified moratorium",
+      "pending or unverified moratoria"
+     ]
+    },
+    {
+     "id": "ballot_bans",
+     "label": "Ballot measures to ban data centers",
+     "explain": "Ballot measures whose title says ban or prohibit: passed = 8 points, pending (not yet voted) = 3 points.",
+     "cap": 20,
+     "raw": 0.0,
+     "points": 0.0,
+     "capped": false,
+     "inputs": [],
+     "detail": null,
+     "noun": [
+      "ballot ban measure (passed or pending)",
+      "ballot ban measures (passed or pending)"
+     ]
+    },
+    {
+     "id": "denials",
+     "label": "Denials, withdrawals and blocked projects",
+     "explain": "Project outcomes with status denied (6), moratorium (project held by a moratorium, 4) or withdrawn (3); zoning map amendments or rezonings denied (3).",
+     "cap": 12,
+     "raw": 0.0,
+     "points": 0.0,
+     "capped": false,
+     "inputs": [],
+     "detail": null,
+     "noun": [
+      "denied, withdrawn or blocked item",
+      "denied, withdrawn or blocked items"
+     ]
+    },
+    {
+     "id": "appeals",
+     "label": "Appeals and litigation",
+     "explain": "Red flags rated under severity rule H4 (litigation or an appeal affecting a project).",
+     "cap": 10,
+     "raw": 0.0,
+     "points": 0.0,
+     "capped": false,
+     "inputs": [],
+     "detail": null,
+     "noun": [
+      "appeal or litigation flag",
+      "appeal or litigation flags"
+     ]
+    },
+    {
+     "id": "flag_severity",
+     "label": "Other rated red flags",
+     "explain": "Red flags by severity, excluding H4 flags already counted under appeals: high 3, medium 1.5, low 0.5. Unrated flags score 0.",
+     "cap": 10,
+     "raw": 6.0,
+     "points": 6.0,
+     "capped": false,
+     "inputs": [
+      {
+       "id": "union-oh-flag-01",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 3.0,
+       "base": 3
+      },
+      {
+       "id": "union-oh-flag-02",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 1.5,
+       "base": 1.5
+      },
+      {
+       "id": "union-oh-flag-03",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 1.5,
+       "base": 1.5
+      }
+     ],
+     "detail": null,
+     "noun": [
+      "rated red flag",
+      "rated red flags"
+     ]
+    },
+    {
+     "id": "opposition_sentiment",
+     "label": "Opposition sentiment share",
+     "explain": "Share of sentiment-timeline entries whose tone contains 'oppos' (oppose, opposed, strongly_opposed …) or is 'negative' (the Franklin and Union feed's word for the same call; added in rubric 1.1.0, no weight or cap changed), each entry weighted by its confidence multiplier, times the maximum. Tone calls are SitingIntel analyst inferences.",
+     "cap": 13,
+     "raw": 9.94,
+     "points": 9.94,
+     "capped": false,
+     "inputs": [
+      {
+       "id": "union-oh-sentiment-01",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "union-oh-sentiment-02",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "union-oh-sentiment-03",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "union-oh-sentiment-05",
+       "class": "unconfirmed",
+       "mult": 0.5,
+       "points": null
+      },
+      {
+       "id": "union-oh-sentiment-06",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "union-oh-sentiment-07",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "union-oh-sentiment-08",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      }
+     ],
+     "detail": {
+      "matched": 7,
+      "of": 9,
+      "weightedShare": 0.7647
+     },
+     "noun": [
+      "sentiment entry",
+      "sentiment entries"
+     ]
+    }
+   ],
+   "plain": "Driven mostly by 2 enacted moratoria or bans; also 7 of 9 sentiment entries lean opposed and 3 rated red flags."
   }
  }
 }

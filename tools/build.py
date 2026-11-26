@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """SitingDash static site generator (no build step on GitHub Pages: run locally, commit the output).
 
-Inputs : data/ohio-pilot.json (SitingIntel export, byte-for-byte copy), data/sitingdash-overrides.json (overlay),
+Inputs : data/ohio-pilot.json + data/ohio-phase2.json (SitingIntel exports, byte-for-byte copies), data/sitingdash-overrides.json (overlay),
          data/risk-rubric.json (score constants).
-Outputs: index.html, licking-oh/index.html, delaware-oh/index.html, data/risk-scores.json,
+Outputs: index.html, <county>/index.html for all 4 counties, data/risk-scores.json,
          downloads/*.csv, sitemap.xml.
 Usage  : python3 tools/build-overrides.py && python3 tools/build.py
 """
@@ -14,7 +14,13 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://winecoolermike.github.io/sitingdash/"
-FEED = json.loads((ROOT / "data/ohio-pilot.json").read_text())
+FEED_FILES = ["data/ohio-pilot.json", "data/ohio-phase2.json"]
+FEEDS = [json.loads((ROOT / f).read_text()) for f in FEED_FILES]
+FEED = {"schema": FEEDS[0]["schema"], "meta": FEEDS[0]["meta"], "counties": []}
+for _f, _d in zip(FEED_FILES, FEEDS):
+    for _c in _d["counties"]:
+        _c["_file"], _c["_meta"], _c["_schema"] = _f, _d["meta"], _d["schema"]
+        FEED["counties"].append(_c)
 OVL = json.loads((ROOT / "data/sitingdash-overrides.json").read_text())
 RUB = json.loads((ROOT / "data/risk-rubric.json").read_text())
 BUILD_DATE = "2026-11-26"  # PT date of this build; also sitemap lastmod
@@ -83,6 +89,52 @@ for r in REC.values():
         for e in r.get("evidence") or []:
             if isinstance(e, str) and e in REC:
                 FLAGGED_BY.setdefault(e, []).append(r["id"])
+
+
+# Records whose county placement SitingIntel flags as uncertain (id -> (note, flag ids)).
+PLACEMENT = {
+    "franklin-oh-outcome-07": ("STACK NAL01 is in the New Albany area; its Franklin County placement comes from a search summary or tracker and is not confirmed.", ["franklin-oh-flag-14"]),
+    "franklin-oh-outcome-09": ("Edged Columbus is in the New Albany area; its Franklin County placement comes from a search summary or tracker and is not confirmed.", ["franklin-oh-flag-14"]),
+    "union-oh-outcome-08": ("A tracker lists AWS Dublin (Houchard Rd) under Franklin; it is likely the Union County portion of Dublin. The county is not verified.", ["union-oh-flag-22", "franklin-oh-flag-22"]),
+    "union-oh-action-05": ("Plain City lies mostly in Madison County and is recorded in Union only because part of it is in Union.", ["union-oh-flag-17"]),
+    "union-oh-action-06": ("Plain City lies mostly in Madison County and is recorded in Union only because part of it is in Union.", ["union-oh-flag-17"]),
+    "union-oh-action-07": ("Plain City lies mostly in Madison County and is recorded in Union only because part of it is in Union.", ["union-oh-flag-17"]),
+    "union-oh-vote-09": ("Plain City lies mostly in Madison County and is recorded in Union only because part of it is in Union.", ["union-oh-flag-17"]),
+    "union-oh-sentiment-08": ("Plain City lies mostly in Madison County and is recorded in Union only because part of it is in Union.", ["union-oh-flag-17"]),
+}
+MULTI = {"franklin-oh-action-05": ("Washington Township spans Franklin, Delaware and Union counties. It is recorded once, here, and not repeated in the other counties.", ["franklin-oh-flag-12", "union-oh-flag-18"])}
+for _k in list(PLACEMENT) + list(MULTI):
+    if _k not in REC: raise SystemExit("placement id not in feed: " + _k)
+
+# Cross-county references: a token like LIC-C04 (Phase 1 sourceRecordId) or a record id inside text becomes a link.
+SRC_ID = {r["sourceRecordId"]: r["id"] for r in REC.values() if r.get("sourceRecordId")}
+CC_RE = re.compile(r"\b((?:licking|delaware|franklin|union)-oh-(?:outcome|ballot|vote|sentiment|flag|benefit|action)-\d+|LIC-[A-Z]\d+|DEL-[A-Z0-9-]*\d)\b")
+UNRESOLVED = set()
+
+
+def resolve(tok):
+    if tok in REC: return tok
+    return SRC_ID.get(tok)
+
+
+def linkify(text, here):
+    """HTML-escape text and turn record ids / Phase 1 source ids into links (cross-county links go to the other county page)."""
+    out, last = [], 0
+    for m in CC_RE.finditer(text):
+        out.append(esc(text[last:m.start()]))
+        rid = resolve(m.group(1))
+        if rid is None:
+            UNRESOLVED.add((here, m.group(1))); out.append(esc(m.group(0)))
+        elif rid == here:
+            out.append(esc(m.group(0)))
+        else:
+            cty = REC[rid]["_county"]; same = REC[here]["_county"] == cty
+            href = f"#{rid}" if same else f"../{cty}/#{rid}"
+            tag = "" if same else f' <span class="xc">{esc(REC[rid]["_county"].split("-")[0].title())} County</span>'
+            out.append(f'<a href="{href}" class="xref">{esc(m.group(0))}</a>{tag}' if same else f'<a href="{href}" class="xref">{esc(m.group(0))}</a>{tag}')
+        last = m.end()
+    out.append(esc(text[last:]))
+    return "".join(out)
 
 
 def label_of(r):
@@ -164,7 +216,7 @@ def plain_line(comps, county):
 
 RISK = {c["id"]: compute_risk(c) for c in FEED["counties"]}
 overall_score = math.floor(sum(v["score"] for v in RISK.values()) / len(RISK) + 0.5)
-OVERALL = {"score": overall_score, "level": level_for(overall_score)["label"], "method": RUB["overall"]["explain"],
+OVERALL = {"score": overall_score, "mean": sum(v["score"] for v in RISK.values()) / len(RISK), "level": level_for(overall_score)["label"], "method": RUB["overall"]["explain"],
            "counties": {k: v["score"] for k, v in RISK.items()}}
 
 # ---------------------------------------------------------------- HTML helpers
@@ -239,7 +291,7 @@ def notes_block(r):
     n = r.get("notes")
     if not n: return ""
     parts = n if isinstance(n, list) else [p.strip() for p in str(n).split(" | ") if p.strip()]
-    lis = "".join(f"<li>{esc(p)}</li>" for p in parts)
+    lis = "".join(f"<li>{linkify(p, r['id'])}</li>" for p in parts)
     return f'<details class="notes"><summary>Notes</summary><ul>{lis}</ul></details>'
 
 
@@ -257,8 +309,19 @@ def class_cell(r):
     return "".join(out)
 
 
+def placement_block(r):
+    out = ""
+    for table_, kind, word in ((PLACEMENT, "place", "COUNTY PLACEMENT UNCERTAIN"), (MULTI, "multi", "SPANS MULTIPLE COUNTIES")):
+        if r["id"] in table_:
+            note, flags = table_[r["id"]]
+            fl = ", ".join(f'<a href="{"" if REC[f]["_county"] == r["_county"] else "../" + REC[f]["_county"] + "/"}#{esc(f)}">{esc(f)}</a>' for f in flags)
+            out += (f'<div class="placement {kind}"><span class="badge {kind}"><span class="ico" aria-hidden="true">⚑</span>{word}</span> '
+                    f'<span class="pl-text">{esc(note)} See {fl}.</span></div>')
+    return out
+
+
 def id_cell(r, main_html):
-    return f'{main_html}<div class="rid"><code>{esc(r["id"])}</code></div>{notes_block(r)}'
+    return f'{main_html}{placement_block(r)}<div class="rid"><code>{esc(r["id"])}</code></div>{notes_block(r)}'
 
 
 def opt(v, empty="—"):
@@ -467,7 +530,7 @@ def sec_flags(rows):
         evc = '<span class="muted">Same as sources</span>' if same else (f'<ul class="kv">{"".join(evh)}</ul>' if evh else '<span class="muted">—</span>')
         sev = badge_sev(r)
         if r.get("_sevBasis"): sev += f'<div class="muted small">{esc(r["_sevBasis"])}</div>'
-        out.append(tr(r, [sev, id_cell(r, f'<strong>{esc(r.get("title"))}</strong>'), esc(r.get("summary")), evc]))
+        out.append(tr(r, [sev, id_cell(r, f'<strong>{esc(r.get("title"))}</strong>'), linkify(r.get("summary") or "", r["id"]), evc]))
     return table("redFlags", ["Severity", "Flag", "Summary", "Evidence"], out, "Red flags")
 
 
@@ -535,7 +598,7 @@ TOTAL = len(combined)
 
 (ROOT / "data/risk-scores.json").write_text(json.dumps({
     "name": "sitingdash-risk-scores", "label": RUB["label"], "rubric": "data/risk-rubric.json", "rubricVersion": RUB["version"],
-    "builtOn": BUILD_DATE + " PT", "feedGeneratedAt": FEED["meta"]["generatedAt"], "overall": OVERALL,
+    "builtOn": BUILD_DATE + " PT", "feedGeneratedAt": {f: d["meta"]["generatedAt"] for f, d in zip(FEED_FILES, FEEDS)}, "overall": OVERALL,
     "counties": {k: {kk: vv for kk, vv in v.items()} for k, v in RISK.items()}}, indent=1, ensure_ascii=False) + "\n")
 
 # ---------------------------------------------------------------- page shell
@@ -595,11 +658,16 @@ def header(rel, current):
 </header>"""
 
 
-def status_banner():
-    m = FEED["meta"]
+def status_banner(county=None):
+    m = county["_meta"] if county else FEED["meta"]
+    sch = county["_schema"] if county else FEED["schema"]
+    if county is None:
+        ms = [d["meta"] for d in FEEDS]
+        m = dict(ms[0]); m["disclaimer"] = " ".join(x["disclaimer"] for x in ms)
+        m["generatedAt"] = max(x["generatedAt"] for x in ms)
     return (f'<div class="banner" role="note"><span class="badge chip-status">{esc(m["status"].upper())}</span> '
             f'<span class="badge chip-status">{esc(m["dataState"].replace("_", " ").upper())}</span> '
-            f'{esc(m["disclaimer"])} Feed: SitingIntel schema {esc(FEED["schema"]["version"])}, generated '
+            f'{esc(m["disclaimer"])} Feed: SitingIntel schema {esc(sch["version"])}, generated '
             f'<time datetime="{esc(m["generatedAt"])}">{esc(utc_to_pt(m["generatedAt"]))}</time>.</div>')
 
 
@@ -613,8 +681,8 @@ def legend():
 
 def footer(rel):
     return f"""<footer class="site-foot"><div class="wrap">
-<p>SitingDash Ohio pilot · Data compiled by SitingIntel from public documents and local news (no paid sources). Labels, severity and risk scores are SitingDash inferences, documented in <a href="https://github.com/winecoolermike/sitingdash/blob/main/SCHEMA.md">SCHEMA.md</a>. Built <time datetime="{BUILD_DATE}">{BUILD_DATE}</time> (PT).</p>
-<p><a href="{rel}data/ohio-pilot.json">Raw JSON</a> · <a href="{rel}data/sitingdash-overrides.json">SitingDash overlay</a> · <a href="{rel}data/risk-rubric.json">Risk rubric</a> · <a href="{rel}data/risk-scores.json">Risk scores</a> · <a href="{rel}downloads/ohio-pilot-all-records.csv">All records (CSV)</a> · <a href="https://github.com/winecoolermike/sitingdash">Source code</a></p>
+<p>SitingDash Ohio pilot (4 counties) · Data compiled by SitingIntel from public documents and local news (no paid sources). Labels, severity and risk scores are SitingDash inferences, documented in <a href="https://github.com/winecoolermike/sitingdash/blob/main/SCHEMA.md">SCHEMA.md</a>. Built <time datetime="{BUILD_DATE}">{BUILD_DATE}</time> (PT).</p>
+<p><a href="{rel}data/ohio-pilot.json">Raw JSON: Licking and Delaware</a> · <a href="{rel}data/ohio-phase2.json">Raw JSON: Franklin and Union</a> · <a href="{rel}data/sitingdash-overrides.json">SitingDash overlay</a> · <a href="{rel}data/risk-rubric.json">Risk rubric</a> · <a href="{rel}data/risk-scores.json">Risk scores</a> · <a href="{rel}downloads/ohio-pilot-all-records.csv">All records (CSV)</a> · <a href="https://github.com/winecoolermike/sitingdash">Source code</a></p>
 </div></footer>"""
 
 
@@ -684,13 +752,13 @@ for c in FEED["counties"]:
 {SEC_FN[key](rows) if rows else '<p class="muted">No records in feed.</p>'}
 </section>""")
     dls = "".join(f'<li><a href="{rel}downloads/{fn}" download>{esc(lbl)}</a></li>' for fn, lbl in DOWNLOADS[cid])
-    other = [x for x in FEED["counties"] if x["id"] != cid][0]
+    others = [x for x in FEED["counties"] if x["id"] != cid]
     body = f"""{header(rel, cid)}
 <main id="main" class="wrap">
-{status_banner()}
+{status_banner(c)}
 <section class="card hero" aria-labelledby="h-county">
  <h1 id="h-county">{esc(c["name"])}, Ohio <span class="muted small">FIPS <span class="num">{esc(c["fips"])}</span></span></h1>
- <p class="muted">{n} sourced records · county data last verified <time datetime="{esc(c["lastVerified"])}">{esc(c["lastVerified"])}</time> (PT date) · Compare: <a href="{rel}{other["id"]}/">{esc(other["name"])}</a></p>
+ <p class="muted">{n} sourced records · county data last verified <time datetime="{esc(c["lastVerified"])}">{esc(c["lastVerified"])}</time> (PT date) · Compare: {" · ".join(f'<a href="{rel}{o["id"]}/">{esc(o["name"])}</a>' for o in others)}</p>
  <div class="risk-block">
   <div class="risk-head"><span class="risk-k">Siting risk</span>{risk_pill(rk["score"], rk["level"], True)}<span class="badge est"><span class="ico" aria-hidden="true">≈</span>SitingDash estimate (inference)</span></div>
   <p class="plain">{esc(rk["plain"])}</p>
@@ -712,7 +780,7 @@ for c in FEED["counties"]:
 <nav class="toc" aria-label="Sections"><ol>{"".join(f'<li><a href="#sec-{SEC_SLUG[k]}"><span class="num">{num}</span> {esc(t.split(":")[0])}</a></li>' for k, num, t, _ in SECTIONS)}</ol></nav>
 {"".join(secs)}
 <section class="card" id="downloads" aria-labelledby="h-dl"><h2 id="h-dl">Downloads: {esc(c["name"])}</h2>
-<ul class="dl">{dls}<li><a href="{rel}data/ohio-pilot.json">Raw SitingIntel JSON (both counties)</a></li><li><a href="{rel}data/sitingdash-overrides.json">SitingDash overlay JSON</a></li><li><a href="{rel}downloads/ohio-pilot-all-records.csv" download>All records, both counties (CSV)</a></li></ul></section>
+<ul class="dl">{dls}<li><a href="{rel}{c["_file"]}">Raw SitingIntel JSON ({esc(" and ".join(x["name"].replace(" County","") for x in FEED["counties"] if x["_file"] == c["_file"]))})</a></li><li><a href="{rel}data/sitingdash-overrides.json">SitingDash overlay JSON</a></li><li><a href="{rel}downloads/ohio-pilot-all-records.csv" download>All records, all 4 counties (CSV)</a></li></ul></section>
 </main>
 {footer(rel)}"""
     desc = (f"{c['name']}, Ohio data-center siting record: {n} sourced records on project outcomes, moratoria and bans, ballot measures, "
@@ -727,7 +795,8 @@ for c in FEED["counties"]:
           "isPartOf": {"@type": "Dataset", "name": "SitingDash Ohio pilot", "url": BASE},
           "variableMeasured": [t.split(":")[0] for _, _, t, _ in SECTIONS],
           "distribution": [dist(f"downloads/{fn}", "text/csv", lbl) for fn, lbl in DOWNLOADS[cid]] +
-                          [dist("data/ohio-pilot.json", "application/json", "Raw SitingIntel JSON (both counties)")]}
+                          [dist(c["_file"], "application/json", "Raw SitingIntel JSON (" + " and ".join(x["name"].replace(" County", "") for x in FEED["counties"] if x["_file"] == c["_file"]) + ")"),
+                           dist("downloads/ohio-pilot-all-records.csv", "text/csv", "All records, all 4 counties (combined CSV)")]}
     (ROOT / cid).mkdir(exist_ok=True)
     (ROOT / cid / "index.html").write_text(page(rel, url, f"{c['name']}, Ohio: data-center siting record and risk · SitingDash", desc, body, ld))
 
@@ -749,16 +818,19 @@ count_rows = "".join(
     f'<td class="r"><b class="num">{sum(len(c.get(k, [])) for c in FEED["counties"])}</b></td></tr>' for k, _, t, _ in SECTIONS)
 cls_tot = {k: sum(1 for r in REC.values() if r["_class"] == k) for k in CLS}
 dl_all = "".join(f'<li><a href="{c["id"]}/#downloads">{esc(c["name"])} CSVs (7 sections)</a></li>' for c in FEED["counties"])
+NAMES = [c["name"].replace(" County", "") for c in FEED["counties"]]
+NAMES_TXT = ", ".join(NAMES[:-1]) + ", and " + NAMES[-1]
+SCORE_TXT = ", ".join(f"{c['name'].replace(' County', '')} {RISK[c['id']]['score']}" for c in FEED["counties"])
 ov_body = f"""{header(rel, "overview")}
 <main id="main" class="wrap">
-<script>(function(){{var h=(location.hash||'').slice(1);if(h==='licking-oh'||h==='delaware-oh'){{location.replace('./'+h+'/');}}}})();</script>
+<script>(function(){{var h=(location.hash||'').slice(1);if(h==='licking-oh'||h==='delaware-oh'||h==='franklin-oh'||h==='union-oh'){{location.replace('./'+h+'/');}}}})();</script>
 {status_banner()}
 <section class="card hero" aria-labelledby="h-ov">
- <h1 id="h-ov">Ohio pilot: Licking and Delaware counties</h1>
+ <h1 id="h-ov">Ohio pilot: {esc(NAMES_TXT)} counties</h1>
  <p class="lede">SitingDash tracks where data centers get approved, stalled or stopped: project outcomes, moratoria and bans, ballot results, council votes, public sentiment and red flags. Every record shows whether it is a fact, an inference or unconfirmed, with sources and a last-verified date.</p>
  <div class="risk-block">
   <div class="risk-head"><span class="risk-k">Ohio pilot risk</span>{risk_pill(OVERALL['score'], OVERALL['level'], True)}<span class="badge est"><span class="ico" aria-hidden="true">≈</span>SitingDash estimate (inference)</span></div>
-  <p class="plain">Mean of the two county scores: Licking {RISK['licking-oh']['score']} and Delaware {RISK['delaware-oh']['score']}. Each county counts equally.</p>
+  <p class="plain">Plain average of the four county scores ({esc(SCORE_TXT)}) = <span class="num">{OVERALL['mean']:.2f}</span>, rounded half up. Each county counts equally, whatever its number of records.</p>
   {risk_scale(OVERALL['score'])}
  </div>
 </section>
@@ -770,26 +842,28 @@ ov_body = f"""{header(rel, "overview")}
 <p>{badge_class("fact")} <span class="num">{cls_tot['fact']}</span> · {badge_class("inference")} <span class="num">{cls_tot['inference']}</span> · {badge_class("unconfirmed")} <span class="num">{cls_tot['unconfirmed']}</span>. SitingIntel now labels unconfirmed records and rates severity itself. The SitingDash overlay applies <span class="num">{len(OVL['overrides'])}</span> overrides: its earlier 80 relabels, 9 severity ratings and 2 source fixes are now in SitingIntel's feed and were retired (<a href="data/sitingdash-overrides.json">details</a>).</p>
 </section>
 <section class="card" id="downloads" aria-labelledby="h-dl"><h2 id="h-dl">Downloads</h2>
-<ul class="dl"><li><a href="data/ohio-pilot.json">Raw SitingIntel JSON, schema {esc(FEED['schema']['version'])}</a></li><li><a href="data/sitingdash-overrides.json">SitingDash overlay JSON</a></li><li><a href="downloads/ohio-pilot-all-records.csv" download>All {TOTAL} records (combined CSV)</a></li><li><a href="data/risk-scores.json">Risk scores with components (JSON)</a></li><li><a href="data/risk-rubric.json">Risk rubric constants (JSON)</a></li>{dl_all}</ul></section>
+<ul class="dl"><li><a href="data/ohio-pilot.json">Raw SitingIntel JSON: Licking and Delaware (schema {esc(FEEDS[0]['schema']['version'])})</a></li><li><a href="data/ohio-phase2.json">Raw SitingIntel JSON: Franklin and Union (schema {esc(FEEDS[1]['schema']['version'])})</a></li><li><a href="data/sitingdash-overrides.json">SitingDash overlay JSON</a></li><li><a href="downloads/ohio-pilot-all-records.csv" download>All {TOTAL} records (combined CSV)</a></li><li><a href="data/risk-scores.json">Risk scores with components (JSON)</a></li><li><a href="data/risk-rubric.json">Risk rubric constants (JSON)</a></li>{dl_all}</ul></section>
 </main>
 {footer(rel)}"""
-ov_desc = (f"Data-center siting tracker for Licking and Delaware counties, Ohio: {TOTAL} sourced records on project outcomes, moratoria, "
-           f"ballot measures, council votes and red flags, with fact/inference labels and risk scores (Licking {RISK['licking-oh']['level']} · "
-           f"{RISK['licking-oh']['score']}, Delaware {RISK['delaware-oh']['level']} · {RISK['delaware-oh']['score']}).")
-ov_ld = {"@context": "https://schema.org", "@type": "Dataset", "name": "SitingDash Ohio pilot: data-center siting records for Licking and Delaware counties",
+ov_desc = (f"Data-center siting tracker for {NAMES_TXT} counties, Ohio: {TOTAL} sourced records on project outcomes, moratoria, "
+           f"ballot measures, council votes and red flags, with fact/inference labels and risk scores ("
+           + ", ".join(f"{c['name'].replace(' County', '')} {RISK[c['id']]['level']} · {RISK[c['id']]['score']}" for c in FEED["counties"]) + "). Ohio pilot: "
+           f"{OVERALL['level']} · {OVERALL['score']} (SitingDash estimate).")
+ov_ld = {"@context": "https://schema.org", "@type": "Dataset", "name": f"SitingDash Ohio pilot: data-center siting records for {NAMES_TXT} counties",
          "description": ov_desc, "url": BASE, "isAccessibleForFree": True, "dateModified": BUILD_DATE,
          "temporalCoverage": "2020-01-01/2026-11-26",
          "spatialCoverage": [{"@type": "Place", "name": f"{c['name']}, Ohio", "identifier": f"FIPS {c['fips']}"} for c in FEED["counties"]],
-         "keywords": ["data center siting", "moratorium", "ballot measure", "zoning", "Licking County", "Delaware County", "Ohio"],
+         "keywords": ["data center siting", "moratorium", "ballot measure", "zoning"] + [c["name"] for c in FEED["counties"]] + ["Ohio"],
          "creator": {"@type": "Organization", "name": "SitingIntel"},
          "publisher": {"@type": "Organization", "name": "SitingDash", "url": BASE},
          "hasPart": [{"@type": "Dataset", "name": f"SitingDash: {c['name']}, Ohio", "url": f"{BASE}{c['id']}/"} for c in FEED["counties"]],
-         "distribution": [dist("data/ohio-pilot.json", "application/json", "Raw SitingIntel JSON"),
+         "distribution": [dist("data/ohio-pilot.json", "application/json", "Raw SitingIntel JSON: Licking and Delaware"),
+                          dist("data/ohio-phase2.json", "application/json", "Raw SitingIntel JSON: Franklin and Union"),
                           dist("data/sitingdash-overrides.json", "application/json", "SitingDash overlay"),
                           dist("downloads/ohio-pilot-all-records.csv", "text/csv", "All records (combined CSV)"),
                           dist("data/risk-scores.json", "application/json", "Risk scores with components"),
                           dist("data/risk-rubric.json", "application/json", "Risk rubric constants")]}
-(ROOT / "index.html").write_text(page(rel, BASE, "SitingDash: Ohio data-center siting tracker (Licking and Delaware counties)", ov_desc, ov_body, ov_ld))
+(ROOT / "index.html").write_text(page(rel, BASE, f"SitingDash: Ohio data-center siting tracker ({NAMES_TXT} counties)", ov_desc, ov_body, ov_ld))
 
 # ---------------------------------------------------------------- sitemap / robots
 urls = [BASE] + [f"{BASE}{c['id']}/" for c in FEED["counties"]]

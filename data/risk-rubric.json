@@ -1,6 +1,6 @@
 {
   "name": "sitingdash-risk-rubric",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "label": "SitingDash estimate (inference)",
   "description": "Deterministic 0-100 siting-risk score per county, computed by tools/build.py only from records in data/ohio-pilot.json after the SitingDash overlay. Higher = more local resistance or legal/regulatory friction for new data-center siting. Tune the constants here and re-run tools/build.py.",
   "confidenceMultiplier": {
@@ -78,8 +78,8 @@
     {
       "id": "opposition_sentiment",
       "label": "Opposition sentiment share",
-      "explain": "Share of sentiment-timeline entries whose tone contains 'oppos' (oppose, opposed, strongly_opposed …), each entry weighted by its confidence multiplier, times the maximum. Tone calls are SitingIntel analyst inferences.",
-      "share": {"section": "sentimentTimeline", "field": "tone", "pattern": "oppos", "maxPoints": 13},
+      "explain": "Share of sentiment-timeline entries whose tone contains 'oppos' (oppose, opposed, strongly_opposed …) or is 'negative' (the Franklin and Union feed's word for the same call; added in rubric 1.1.0, no weight or cap changed), each entry weighted by its confidence multiplier, times the maximum. Tone calls are SitingIntel analyst inferences.",
+      "share": {"section": "sentimentTimeline", "field": "tone", "pattern": "oppos|negative", "maxPoints": 13},
       "cap": 13,
       "noun": ["sentiment entry", "sentiment entries"]
     }

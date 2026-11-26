@@ -14,7 +14,9 @@ import json, re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FEED = json.loads((ROOT / "data/ohio-pilot.json").read_text())
+FEED_FILES = ["data/ohio-pilot.json", "data/ohio-phase2.json"]
+FEEDS = [json.loads((ROOT / f).read_text()) for f in FEED_FILES]
+FEED = {"schema": FEEDS[0]["schema"], "meta": FEEDS[0]["meta"], "counties": [c for f in FEEDS for c in f["counties"]]}
 REVIEWED_ON = "2026-11-26"  # PT date of the SitingDash review
 
 RULES = {
@@ -41,6 +43,9 @@ U4_EXCLUDE = {
     "licking-oh-ballot-03": "result is from the certified Licking BOE canvass; 'search snippet; paywalled' applies only to the council-placement side detail in notes",
     "delaware-oh-ballot-01": "result is from the certified Delaware BOE canvass; 'reported as Article XI' refers only to the article/section number, which flag delaware-oh-flag-22 already marks unconfirmed",
     "licking-oh-flag-30": "a resolved flag: its title says the secondhand source was replaced by a primary one",
+    # Phase 2 (Franklin/Union), reviewed 2026-11-26. Both are on SitingIntel's phase2_marker_exempt.json; SitingDash reviewed them and agrees.
+    "union-oh-flag-08": "method note: describes a search-summary error that was rejected (Jerome referenda were 2021, residential); the flag's own claim rests on the Union BOE official PDF. UNI-F08 in SitingIntel's exemption list.",
+    "union-oh-flag-13": "gap note (UNI-F12 in SitingIntel's exemption list): says which Paris Twp details (resolution number, vote, Sep 2026 permanent zoning) could not be verified behind a paywall; it makes no siting claim of its own, and the related records carry their own labels (union-oh-action-04 is already unconfirmed).",
 }
 
 # Severity for flags the feed leaves null. Reviewed 2026-11-26 against the rubric; new flags with no clear match stay UNRATED.
@@ -51,6 +56,7 @@ SEVERITY_REVIEW = {
     "licking-oh-flag-40": "UNRATED: schedule digest (Johnstown/Heath special elections, EdgeConneX air-permit hearing). Its text does not itself state a ban; the ballot items are rated on their own records.",
     "delaware-oh-flag-36": "UNRATED: case-number/district discrepancy (data-quality note).",
     "delaware-oh-flag-37": "UNRATED: schedule digest. It mentions the pending Amazon appeal, which is already rated HIGH (H4) on delaware-oh-flag-35; rating the digest too would double count it.",
+    "phase2": "Franklin and Union: all severity ratings (franklin 3 high + 1 medium; union 1 high + 2 medium) come from the feed (basis text 'Phase 2 analyst rating'). SitingDash adds none: the remaining unrated flags are data-quality, overlap, copy-error or placement notes that match no rubric rule.",
 }
 
 RETIRED = {
@@ -102,7 +108,7 @@ for county in FEED["counties"]:
 doc = {
     "name": "sitingdash-overrides",
     "version": "2.0.0",
-    "appliesTo": {"file": "data/ohio-pilot.json", "schema": FEED["schema"]["version"], "generatedAt": FEED["meta"]["generatedAt"]},
+    "appliesTo": [{"file": f, "schema": d["schema"]["version"], "generatedAt": d["meta"]["generatedAt"]} for f, d in zip(FEED_FILES, FEEDS)],
     "createdBy": "SitingDash", "reviewedOn": f"{REVIEWED_ON} PT",
     "notes": ("Applied at build time by tools/build.py. SitingIntel's ohio-pilot.json is not modified. "
               "Only overrides that the feed does not already cover are applied; 'retired' is documentation only."),

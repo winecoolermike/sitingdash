@@ -1,4 +1,4 @@
-# SitingDash pilot schema — v0.2.0 (site + overlay v2, risk rubric 1.0.0)
+# SitingDash pilot schema — v0.2.0 (site + overlay v2, risk rubric 1.1.0, 4 counties)
 
 Contract between SitingIntel (producer) and the SitingDash static renderer (consumer).
 v0.2.0 is **additive and backward compatible**: every field added here is optional, and a valid
@@ -263,20 +263,34 @@ component is capped; caps sum to 100; the total is rounded half up.
 | Denials, withdrawals, blocked projects | `projectOutcomes` status denied / moratorium / withdrawn; `regulatoryActions` zoning map amendment or rezoning denied | 6 / 4 / 3; 3 | 12 |
 | Appeals and litigation | `redFlags` whose severity rule is H4 | 5 each | 10 |
 | Other rated red flags | `redFlags` high / medium / low, excluding H4 | 3 / 1.5 / 0.5 | 10 |
-| Opposition sentiment share | confidence-weighted share of `sentimentTimeline` rows whose `tone` contains "oppos", × 13 | share × 13 | 13 |
+| Opposition sentiment share | confidence-weighted share of `sentimentTimeline` rows whose `tone` contains "oppos" or is "negative", × 13 | share × 13 | 13 |
 
 Levels (always shown as word + 1–5 filled pips + fill pattern + Okabe-Ito color): Low 0–19 (blue, dots), Guarded 20–39
 (sky blue, sparse hatch), Elevated 40–59 (yellow, hatch), High 60–79 (orange, cross-hatch), Severe 80–100 (vermillion, solid).
 The plain-English line under each score names the top three components by points, generated from the inputs.
-**Ohio pilot score** = unweighted mean of the county scores, rounded half up.
+**Ohio pilot score** = unweighted mean of the four county scores, rounded half up.
 Known limit: one real-world event can appear in several records (a moratorium and a flag about it; two flags about one appeal).
 Caps bound the effect.
+
+## Phase 2 (Franklin and Union)
+
+`data/ohio-phase2.json` is a separate SitingIntel export in the same schema 0.2.0 (franklin-oh FIPS 39049, union-oh FIPS 39159); it is copied
+unmodified, never merged into `ohio-pilot.json`. `tools/build.py` and `tools/build-overrides.py` load both files; ids are unique across them.
+- **Cross-county references.** Text that names another record, either a record id or a Phase 1 `sourceRecordId` (e.g. `LIC-C04` →
+  `licking-oh-benefit-04`, `LIC-V19` → `licking-oh-vote-19`), is rendered as a link, to the other county's page when the record is in
+  another county. A token that resolves to no record is left as plain text and reported by the build.
+- **County placement.** The build holds a small table (`PLACEMENT`, `MULTI` in `tools/build.py`) of records SitingIntel flags as having uncertain
+  county placement (STACK NAL01, Edged Columbus, AWS Dublin, Plain City records) or spanning counties (Washington Township). Each shows a visible
+  "⚑ COUNTY PLACEMENT UNCERTAIN" or "SPANS MULTIPLE COUNTIES" note linking to SitingIntel's flag. The table is checked against the feed on every build.
+- **Rubric 1.1.0.** Only the opposition-sentiment match changed: tone containing `oppos` **or equal to `negative`** (the Phase 2 feed's tone word).
+  No weight, cap or level changed, and Licking and Delaware scores are unchanged.
+- **Ohio score** = plain average of the four county scores, rounded half up.
 
 ## Site build
 
 `python3 tools/build-overrides.py && python3 tools/build.py` (or `tools/sync-data.sh` to also copy a new export) writes:
-`index.html` (overview, both scores, method, downloads), `licking-oh/index.html` and `delaware-oh/index.html` (every record in
-semantic HTML tables, row `id` = record id), `data/risk-scores.json`, `downloads/<county>-<section>.csv` (14 files),
+`index.html` (overview, all four county scores, method, downloads) and `<county>/index.html` for licking-oh, delaware-oh, franklin-oh and union-oh (every record in
+semantic HTML tables, row `id` = record id), `data/risk-scores.json`, `downloads/<county>-<section>.csv` (28 files),
 `downloads/ohio-pilot-all-records.csv`, and `sitemap.xml`. Pages carry canonical links, Open Graph tags, schema.org `Dataset`
 JSON-LD with `DataDownload` distributions, and `robots: index, follow`. `js/app.js` only adds the theme toggle (saved in
 `localStorage` as `sd-theme`, default from `prefers-color-scheme`), record filters, the notes toggle, and the redirect from old

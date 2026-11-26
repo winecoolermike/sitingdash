@@ -1,11 +1,18 @@
 {
  "name": "sitingdash-overrides",
  "version": "2.0.0",
- "appliesTo": {
-  "file": "data/ohio-pilot.json",
-  "schema": "0.2.0",
-  "generatedAt": "2026-11-26T00:00:00Z"
- },
+ "appliesTo": [
+  {
+   "file": "data/ohio-pilot.json",
+   "schema": "0.2.0",
+   "generatedAt": "2026-11-26T00:00:00Z"
+  },
+  {
+   "file": "data/ohio-phase2.json",
+   "schema": "0.2.0",
+   "generatedAt": "2026-11-26T22:30:51Z"
+  }
+ ],
  "createdBy": "SitingDash",
  "reviewedOn": "2026-11-26 PT",
  "notes": "Applied at build time by tools/build.py. SitingIntel's ohio-pilot.json is not modified. Only overrides that the feed does not already cover are applied; 'retired' is documentation only.",
@@ -28,14 +35,17 @@
   "licking-oh-ballot-02": "result is from the certified Licking BOE canvass; '(reported)' applies only to the council-placement side detail in notes",
   "licking-oh-ballot-03": "result is from the certified Licking BOE canvass; 'search snippet; paywalled' applies only to the council-placement side detail in notes",
   "delaware-oh-ballot-01": "result is from the certified Delaware BOE canvass; 'reported as Article XI' refers only to the article/section number, which flag delaware-oh-flag-22 already marks unconfirmed",
-  "licking-oh-flag-30": "a resolved flag: its title says the secondhand source was replaced by a primary one"
+  "licking-oh-flag-30": "a resolved flag: its title says the secondhand source was replaced by a primary one",
+  "union-oh-flag-08": "method note: describes a search-summary error that was rejected (Jerome referenda were 2021, residential); the flag's own claim rests on the Union BOE official PDF. UNI-F08 in SitingIntel's exemption list.",
+  "union-oh-flag-13": "gap note (UNI-F12 in SitingIntel's exemption list): says which Paris Twp details (resolution number, vote, Sep 2026 permanent zoning) could not be verified behind a paywall; it makes no siting claim of its own, and the related records carry their own labels (union-oh-action-04 is already unconfirmed)."
  },
  "severityReview": {
   "licking-oh-flag-38": "UNRATED: gap note about missing roll calls; no rubric rule matches.",
   "licking-oh-flag-39": "UNRATED: next steps for the Meta Mink St plan (preliminary approval); no denial, ban, appeal or documented opposition stated.",
   "licking-oh-flag-40": "UNRATED: schedule digest (Johnstown/Heath special elections, EdgeConneX air-permit hearing). Its text does not itself state a ban; the ballot items are rated on their own records.",
   "delaware-oh-flag-36": "UNRATED: case-number/district discrepancy (data-quality note).",
-  "delaware-oh-flag-37": "UNRATED: schedule digest. It mentions the pending Amazon appeal, which is already rated HIGH (H4) on delaware-oh-flag-35; rating the digest too would double count it."
+  "delaware-oh-flag-37": "UNRATED: schedule digest. It mentions the pending Amazon appeal, which is already rated HIGH (H4) on delaware-oh-flag-35; rating the digest too would double count it.",
+  "phase2": "Franklin and Union: all severity ratings (franklin 3 high + 1 medium; union 1 high + 2 medium) come from the feed (basis text 'Phase 2 analyst rating'). SitingDash adds none: the remaining unrated flags are data-quality, overlap, copy-error or placement notes that match no rubric rule."
  },
  "retired": {
   "relabels": {
