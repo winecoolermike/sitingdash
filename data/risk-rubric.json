@@ -1,0 +1,99 @@
+{
+  "name": "sitingdash-risk-rubric",
+  "version": "1.0.0",
+  "label": "SitingDash estimate (inference)",
+  "description": "Deterministic 0-100 siting-risk score per county, computed by tools/build.py only from records in data/ohio-pilot.json after the SitingDash overlay. Higher = more local resistance or legal/regulatory friction for new data-center siting. Tune the constants here and re-run tools/build.py.",
+  "confidenceMultiplier": {
+    "fact": 1.0,
+    "inference": 0.5,
+    "unconfirmed": 0.5
+  },
+  "components": [
+    {
+      "id": "enacted_restrictions",
+      "label": "Enacted moratoria and bans",
+      "explain": "Regulatory actions of type moratorium or zoning_ban whose status is in_effect.",
+      "rules": [
+        {"section": "regulatoryActions", "where": {"actionType": ["moratorium", "zoning_ban"], "status": ["in_effect", "adopted", "enacted"]}, "points": 10}
+      ],
+      "cap": 25,
+      "noun": ["enacted moratorium or ban", "enacted moratoria or bans"]
+    },
+    {
+      "id": "pending_restrictions",
+      "label": "Pending or unverified moratoria and bans",
+      "explain": "Regulatory actions of type moratorium or zoning_ban whose status is pending, proposed or unverified.",
+      "rules": [
+        {"section": "regulatoryActions", "where": {"actionType": ["moratorium", "zoning_ban"], "status": ["pending", "proposed", "unverified"]}, "points": 4}
+      ],
+      "cap": 10,
+      "noun": ["pending or unverified moratorium", "pending or unverified moratoria"]
+    },
+    {
+      "id": "ballot_bans",
+      "label": "Ballot measures to ban data centers",
+      "explain": "Ballot measures whose title says ban or prohibit: passed = 8 points, pending (not yet voted) = 3 points.",
+      "rules": [
+        {"section": "ballotMeasures", "titlePattern": "\\bban\\b|prohibit", "where": {"result": ["passed"]}, "points": 8},
+        {"section": "ballotMeasures", "titlePattern": "\\bban\\b|prohibit", "where": {"result": ["pending"]}, "points": 3}
+      ],
+      "cap": 20,
+      "noun": ["ballot ban measure (passed or pending)", "ballot ban measures (passed or pending)"]
+    },
+    {
+      "id": "denials",
+      "label": "Denials, withdrawals and blocked projects",
+      "explain": "Project outcomes with status denied (6), moratorium (project held by a moratorium, 4) or withdrawn (3); zoning map amendments or rezonings denied (3).",
+      "rules": [
+        {"section": "projectOutcomes", "where": {"status": ["denied"]}, "points": 6},
+        {"section": "projectOutcomes", "where": {"status": ["moratorium"]}, "points": 4},
+        {"section": "projectOutcomes", "where": {"status": ["withdrawn"]}, "points": 3},
+        {"section": "regulatoryActions", "where": {"actionType": ["zoning_map_amendment", "rezoning"], "status": ["denied"]}, "points": 3}
+      ],
+      "cap": 12,
+      "noun": ["denied, withdrawn or blocked item", "denied, withdrawn or blocked items"]
+    },
+    {
+      "id": "appeals",
+      "label": "Appeals and litigation",
+      "explain": "Red flags rated under severity rule H4 (litigation or an appeal affecting a project).",
+      "rules": [
+        {"section": "redFlags", "where": {"severityRule": ["H4"]}, "points": 5}
+      ],
+      "cap": 10,
+      "noun": ["appeal or litigation flag", "appeal or litigation flags"]
+    },
+    {
+      "id": "flag_severity",
+      "label": "Other rated red flags",
+      "explain": "Red flags by severity, excluding H4 flags already counted under appeals: high 3, medium 1.5, low 0.5. Unrated flags score 0.",
+      "rules": [
+        {"section": "redFlags", "where": {"severity": ["high"]}, "whereNot": {"severityRule": ["H4"]}, "points": 3},
+        {"section": "redFlags", "where": {"severity": ["medium"]}, "whereNot": {"severityRule": ["H4"]}, "points": 1.5},
+        {"section": "redFlags", "where": {"severity": ["low"]}, "whereNot": {"severityRule": ["H4"]}, "points": 0.5}
+      ],
+      "cap": 10,
+      "noun": ["rated red flag", "rated red flags"]
+    },
+    {
+      "id": "opposition_sentiment",
+      "label": "Opposition sentiment share",
+      "explain": "Share of sentiment-timeline entries whose tone contains 'oppos' (oppose, opposed, strongly_opposed …), each entry weighted by its confidence multiplier, times the maximum. Tone calls are SitingIntel analyst inferences.",
+      "share": {"section": "sentimentTimeline", "field": "tone", "pattern": "oppos", "maxPoints": 13},
+      "cap": 13,
+      "noun": ["sentiment entry", "sentiment entries"]
+    }
+  ],
+  "levels": [
+    {"min": 0,  "label": "Low",      "pips": 1, "color": "#0072B2", "pattern": "dots"},
+    {"min": 20, "label": "Guarded",  "pips": 2, "color": "#56B4E9", "pattern": "sparse-hatch"},
+    {"min": 40, "label": "Elevated", "pips": 3, "color": "#F0E442", "pattern": "hatch"},
+    {"min": 60, "label": "High",     "pips": 4, "color": "#E69F00", "pattern": "cross-hatch"},
+    {"min": 80, "label": "Severe",   "pips": 5, "color": "#D55E00", "pattern": "solid"}
+  ],
+  "overall": {
+    "method": "mean",
+    "explain": "Ohio pilot score = unweighted mean of the county scores (each county counts equally), rounded half up to a whole number, then mapped to the same five levels."
+  },
+  "rounding": "Each component is summed, capped, then the total is rounded half up to a whole number and clamped to 0-100. Component caps add up to 100."
+}

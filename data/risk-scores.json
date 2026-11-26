@@ -1,0 +1,577 @@
+{
+ "name": "sitingdash-risk-scores",
+ "label": "SitingDash estimate (inference)",
+ "rubric": "data/risk-rubric.json",
+ "rubricVersion": "1.0.0",
+ "builtOn": "2026-11-26 PT",
+ "feedGeneratedAt": "2026-11-26T00:00:00Z",
+ "overall": {
+  "score": 59,
+  "level": "Elevated",
+  "method": "Ohio pilot score = unweighted mean of the county scores (each county counts equally), rounded half up to a whole number, then mapped to the same five levels.",
+  "counties": {
+   "licking-oh": 65,
+   "delaware-oh": 52
+  }
+ },
+ "counties": {
+  "licking-oh": {
+   "county": "licking-oh",
+   "name": "Licking County",
+   "score": 65,
+   "level": "High",
+   "components": [
+    {
+     "id": "enacted_restrictions",
+     "label": "Enacted moratoria and bans",
+     "explain": "Regulatory actions of type moratorium or zoning_ban whose status is in_effect.",
+     "cap": 25,
+     "raw": 20.0,
+     "points": 20.0,
+     "capped": false,
+     "inputs": [
+      {
+       "id": "licking-oh-action-03",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 10.0,
+       "base": 10
+      },
+      {
+       "id": "licking-oh-action-04",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 10.0,
+       "base": 10
+      }
+     ],
+     "detail": null,
+     "noun": [
+      "enacted moratorium or ban",
+      "enacted moratoria or bans"
+     ]
+    },
+    {
+     "id": "pending_restrictions",
+     "label": "Pending or unverified moratoria and bans",
+     "explain": "Regulatory actions of type moratorium or zoning_ban whose status is pending, proposed or unverified.",
+     "cap": 10,
+     "raw": 0.0,
+     "points": 0.0,
+     "capped": false,
+     "inputs": [],
+     "detail": null,
+     "noun": [
+      "pending or unverified moratorium",
+      "pending or unverified moratoria"
+     ]
+    },
+    {
+     "id": "ballot_bans",
+     "label": "Ballot measures to ban data centers",
+     "explain": "Ballot measures whose title says ban or prohibit: passed = 8 points, pending (not yet voted) = 3 points.",
+     "cap": 20,
+     "raw": 20.5,
+     "points": 20,
+     "capped": true,
+     "inputs": [
+      {
+       "id": "licking-oh-ballot-02",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 8.0,
+       "base": 8
+      },
+      {
+       "id": "licking-oh-ballot-03",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 8.0,
+       "base": 8
+      },
+      {
+       "id": "licking-oh-ballot-04",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 3.0,
+       "base": 3
+      },
+      {
+       "id": "licking-oh-ballot-05",
+       "class": "unconfirmed",
+       "mult": 0.5,
+       "points": 1.5,
+       "base": 3
+      }
+     ],
+     "detail": null,
+     "noun": [
+      "ballot ban measure (passed or pending)",
+      "ballot ban measures (passed or pending)"
+     ]
+    },
+    {
+     "id": "denials",
+     "label": "Denials, withdrawals and blocked projects",
+     "explain": "Project outcomes with status denied (6), moratorium (project held by a moratorium, 4) or withdrawn (3); zoning map amendments or rezonings denied (3).",
+     "cap": 12,
+     "raw": 9.0,
+     "points": 9.0,
+     "capped": false,
+     "inputs": [
+      {
+       "id": "licking-oh-outcome-10",
+       "class": "unconfirmed",
+       "mult": 0.5,
+       "points": 3.0,
+       "base": 6
+      },
+      {
+       "id": "licking-oh-outcome-17",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 3.0,
+       "base": 3
+      },
+      {
+       "id": "licking-oh-action-02",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 3.0,
+       "base": 3
+      }
+     ],
+     "detail": null,
+     "noun": [
+      "denied, withdrawn or blocked item",
+      "denied, withdrawn or blocked items"
+     ]
+    },
+    {
+     "id": "appeals",
+     "label": "Appeals and litigation",
+     "explain": "Red flags rated under severity rule H4 (litigation or an appeal affecting a project).",
+     "cap": 10,
+     "raw": 5.0,
+     "points": 5.0,
+     "capped": false,
+     "inputs": [
+      {
+       "id": "licking-oh-flag-09",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 5.0,
+       "base": 5
+      }
+     ],
+     "detail": null,
+     "noun": [
+      "appeal or litigation flag",
+      "appeal or litigation flags"
+     ]
+    },
+    {
+     "id": "flag_severity",
+     "label": "Other rated red flags",
+     "explain": "Red flags by severity, excluding H4 flags already counted under appeals: high 3, medium 1.5, low 0.5. Unrated flags score 0.",
+     "cap": 10,
+     "raw": 3.0,
+     "points": 3.0,
+     "capped": false,
+     "inputs": [
+      {
+       "id": "licking-oh-flag-27",
+       "class": "unconfirmed",
+       "mult": 0.5,
+       "points": 0.75,
+       "base": 1.5
+      },
+      {
+       "id": "licking-oh-flag-28",
+       "class": "unconfirmed",
+       "mult": 0.5,
+       "points": 0.75,
+       "base": 1.5
+      },
+      {
+       "id": "licking-oh-flag-32",
+       "class": "unconfirmed",
+       "mult": 0.5,
+       "points": 0.75,
+       "base": 1.5
+      },
+      {
+       "id": "licking-oh-flag-41",
+       "class": "unconfirmed",
+       "mult": 0.5,
+       "points": 0.75,
+       "base": 1.5
+      }
+     ],
+     "detail": null,
+     "noun": [
+      "rated red flag",
+      "rated red flags"
+     ]
+    },
+    {
+     "id": "opposition_sentiment",
+     "label": "Opposition sentiment share",
+     "explain": "Share of sentiment-timeline entries whose tone contains 'oppos' (oppose, opposed, strongly_opposed …), each entry weighted by its confidence multiplier, times the maximum. Tone calls are SitingIntel analyst inferences.",
+     "cap": 13,
+     "raw": 7.7,
+     "points": 7.7,
+     "capped": false,
+     "inputs": [
+      {
+       "id": "licking-oh-sentiment-01",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "licking-oh-sentiment-02",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "licking-oh-sentiment-03",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "licking-oh-sentiment-04",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "licking-oh-sentiment-07",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "licking-oh-sentiment-08",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "licking-oh-sentiment-09",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "licking-oh-sentiment-10",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      }
+     ],
+     "detail": {
+      "matched": 8,
+      "of": 14,
+      "weightedShare": 0.5926
+     },
+     "noun": [
+      "sentiment entry",
+      "sentiment entries"
+     ]
+    }
+   ],
+   "plain": "Driven mostly by 2 enacted moratoria or bans; also 4 ballot ban measures (passed or pending) (1 unconfirmed, counted at half weight) and 3 denied, withdrawn or blocked items (1 unconfirmed, counted at half weight)."
+  },
+  "delaware-oh": {
+   "county": "delaware-oh",
+   "name": "Delaware County",
+   "score": 52,
+   "level": "Elevated",
+   "components": [
+    {
+     "id": "enacted_restrictions",
+     "label": "Enacted moratoria and bans",
+     "explain": "Regulatory actions of type moratorium or zoning_ban whose status is in_effect.",
+     "cap": 25,
+     "raw": 15.0,
+     "points": 15.0,
+     "capped": false,
+     "inputs": [
+      {
+       "id": "delaware-oh-action-01",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 10.0,
+       "base": 10
+      },
+      {
+       "id": "delaware-oh-action-02",
+       "class": "unconfirmed",
+       "mult": 0.5,
+       "points": 5.0,
+       "base": 10
+      }
+     ],
+     "detail": null,
+     "noun": [
+      "enacted moratorium or ban",
+      "enacted moratoria or bans"
+     ]
+    },
+    {
+     "id": "pending_restrictions",
+     "label": "Pending or unverified moratoria and bans",
+     "explain": "Regulatory actions of type moratorium or zoning_ban whose status is pending, proposed or unverified.",
+     "cap": 10,
+     "raw": 2.0,
+     "points": 2.0,
+     "capped": false,
+     "inputs": [
+      {
+       "id": "delaware-oh-action-03",
+       "class": "unconfirmed",
+       "mult": 0.5,
+       "points": 2.0,
+       "base": 4
+      }
+     ],
+     "detail": null,
+     "noun": [
+      "pending or unverified moratorium",
+      "pending or unverified moratoria"
+     ]
+    },
+    {
+     "id": "ballot_bans",
+     "label": "Ballot measures to ban data centers",
+     "explain": "Ballot measures whose title says ban or prohibit: passed = 8 points, pending (not yet voted) = 3 points.",
+     "cap": 20,
+     "raw": 8.0,
+     "points": 8.0,
+     "capped": false,
+     "inputs": [
+      {
+       "id": "delaware-oh-ballot-01",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 8.0,
+       "base": 8
+      }
+     ],
+     "detail": null,
+     "noun": [
+      "ballot ban measure (passed or pending)",
+      "ballot ban measures (passed or pending)"
+     ]
+    },
+    {
+     "id": "denials",
+     "label": "Denials, withdrawals and blocked projects",
+     "explain": "Project outcomes with status denied (6), moratorium (project held by a moratorium, 4) or withdrawn (3); zoning map amendments or rezonings denied (3).",
+     "cap": 12,
+     "raw": 6.0,
+     "points": 6.0,
+     "capped": false,
+     "inputs": [
+      {
+       "id": "delaware-oh-outcome-01",
+       "class": "unconfirmed",
+       "mult": 0.5,
+       "points": 2.0,
+       "base": 4
+      },
+      {
+       "id": "delaware-oh-outcome-02",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 4.0,
+       "base": 4
+      }
+     ],
+     "detail": null,
+     "noun": [
+      "denied, withdrawn or blocked item",
+      "denied, withdrawn or blocked items"
+     ]
+    },
+    {
+     "id": "appeals",
+     "label": "Appeals and litigation",
+     "explain": "Red flags rated under severity rule H4 (litigation or an appeal affecting a project).",
+     "cap": 10,
+     "raw": 7.5,
+     "points": 7.5,
+     "capped": false,
+     "inputs": [
+      {
+       "id": "delaware-oh-flag-09",
+       "class": "unconfirmed",
+       "mult": 0.5,
+       "points": 2.5,
+       "base": 5
+      },
+      {
+       "id": "delaware-oh-flag-35",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 5.0,
+       "base": 5
+      }
+     ],
+     "detail": null,
+     "noun": [
+      "appeal or litigation flag",
+      "appeal or litigation flags"
+     ]
+    },
+    {
+     "id": "flag_severity",
+     "label": "Other rated red flags",
+     "explain": "Red flags by severity, excluding H4 flags already counted under appeals: high 3, medium 1.5, low 0.5. Unrated flags score 0.",
+     "cap": 10,
+     "raw": 5.0,
+     "points": 5.0,
+     "capped": false,
+     "inputs": [
+      {
+       "id": "delaware-oh-flag-25",
+       "class": "unconfirmed",
+       "mult": 0.5,
+       "points": 1.5,
+       "base": 3
+      },
+      {
+       "id": "delaware-oh-flag-32",
+       "class": "unconfirmed",
+       "mult": 0.5,
+       "points": 1.5,
+       "base": 3
+      },
+      {
+       "id": "delaware-oh-flag-04",
+       "class": "unconfirmed",
+       "mult": 0.5,
+       "points": 0.75,
+       "base": 1.5
+      },
+      {
+       "id": "delaware-oh-flag-28",
+       "class": "unconfirmed",
+       "mult": 0.5,
+       "points": 0.75,
+       "base": 1.5
+      },
+      {
+       "id": "delaware-oh-flag-18",
+       "class": "fact",
+       "mult": 1.0,
+       "points": 0.5,
+       "base": 0.5
+      }
+     ],
+     "detail": null,
+     "noun": [
+      "rated red flag",
+      "rated red flags"
+     ]
+    },
+    {
+     "id": "opposition_sentiment",
+     "label": "Opposition sentiment share",
+     "explain": "Share of sentiment-timeline entries whose tone contains 'oppos' (oppose, opposed, strongly_opposed …), each entry weighted by its confidence multiplier, times the maximum. Tone calls are SitingIntel analyst inferences.",
+     "cap": 13,
+     "raw": 8.08,
+     "points": 8.08,
+     "capped": false,
+     "inputs": [
+      {
+       "id": "delaware-oh-sentiment-01",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "delaware-oh-sentiment-02",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "delaware-oh-sentiment-03",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "delaware-oh-sentiment-04",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "delaware-oh-sentiment-05",
+       "class": "unconfirmed",
+       "mult": 0.5,
+       "points": null
+      },
+      {
+       "id": "delaware-oh-sentiment-07",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "delaware-oh-sentiment-08",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "delaware-oh-sentiment-12",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "delaware-oh-sentiment-13",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "delaware-oh-sentiment-14",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "delaware-oh-sentiment-18",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      },
+      {
+       "id": "delaware-oh-sentiment-19",
+       "class": "fact",
+       "mult": 1.0,
+       "points": null
+      }
+     ],
+     "detail": {
+      "matched": 12,
+      "of": 19,
+      "weightedShare": 0.6216
+     },
+     "noun": [
+      "sentiment entry",
+      "sentiment entries"
+     ]
+    }
+   ],
+   "plain": "Driven mostly by 2 enacted moratoria or bans (1 unconfirmed, counted at half weight); also 12 of 19 sentiment entries lean opposed and 1 ballot ban measure (passed or pending)."
+  }
+ }
+}

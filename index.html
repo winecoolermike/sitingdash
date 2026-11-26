@@ -1,245 +1,175 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-theme="civic">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <title>SitingDash — Ohio Pilot</title>
-  <meta name="description" content="A county scoreboard of how siting decisions were made — project outcomes, ballot tallies, council votes, sentiment, and red flags.">
-  <link rel="canonical" href="https://winecoolermike.github.io/sitingdash/">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="css/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SitingDash: Ohio data-center siting tracker (Licking and Delaware counties)</title>
+<meta name="description" content="Data-center siting tracker for Licking and Delaware counties, Ohio: 211 sourced records on project outcomes, moratoria, ballot measures, council votes and red flags, with fact/inference labels and risk scores (Licking High · 65, Delaware Elevated · 52).">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://winecoolermike.github.io/sitingdash/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SitingDash">
+<meta property="og:title" content="SitingDash: Ohio data-center siting tracker (Licking and Delaware counties)">
+<meta property="og:description" content="Data-center siting tracker for Licking and Delaware counties, Ohio: 211 sourced records on project outcomes, moratoria, ballot measures, council votes and red flags, with fact/inference labels and risk scores (Licking High · 65, Delaware Elevated · 52).">
+<meta property="og:url" content="https://winecoolermike.github.io/sitingdash/">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('sd-theme')}catch(e){}if(t!=='civic'&&t!=='terminal'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'terminal':'civic'}d.setAttribute('data-theme',t)})();</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "Dataset",
+ "name": "SitingDash Ohio pilot: data-center siting records for Licking and Delaware counties",
+ "description": "Data-center siting tracker for Licking and Delaware counties, Ohio: 211 sourced records on project outcomes, moratoria, ballot measures, council votes and red flags, with fact/inference labels and risk scores (Licking High · 65, Delaware Elevated · 52).",
+ "url": "https://winecoolermike.github.io/sitingdash/",
+ "isAccessibleForFree": true,
+ "dateModified": "2026-11-26",
+ "temporalCoverage": "2020-01-01/2026-11-26",
+ "spatialCoverage": [
+  {
+   "@type": "Place",
+   "name": "Licking County, Ohio",
+   "identifier": "FIPS 39089"
+  },
+  {
+   "@type": "Place",
+   "name": "Delaware County, Ohio",
+   "identifier": "FIPS 39041"
+  }
+ ],
+ "keywords": [
+  "data center siting",
+  "moratorium",
+  "ballot measure",
+  "zoning",
+  "Licking County",
+  "Delaware County",
+  "Ohio"
+ ],
+ "creator": {
+  "@type": "Organization",
+  "name": "SitingIntel"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "SitingDash",
+  "url": "https://winecoolermike.github.io/sitingdash/"
+ },
+ "hasPart": [
+  {
+   "@type": "Dataset",
+   "name": "SitingDash: Licking County, Ohio",
+   "url": "https://winecoolermike.github.io/sitingdash/licking-oh/"
+  },
+  {
+   "@type": "Dataset",
+   "name": "SitingDash: Delaware County, Ohio",
+   "url": "https://winecoolermike.github.io/sitingdash/delaware-oh/"
+  }
+ ],
+ "distribution": [
+  {
+   "@type": "DataDownload",
+   "name": "Raw SitingIntel JSON",
+   "encodingFormat": "application/json",
+   "contentUrl": "https://winecoolermike.github.io/sitingdash/data/ohio-pilot.json"
+  },
+  {
+   "@type": "DataDownload",
+   "name": "SitingDash overlay",
+   "encodingFormat": "application/json",
+   "contentUrl": "https://winecoolermike.github.io/sitingdash/data/sitingdash-overrides.json"
+  },
+  {
+   "@type": "DataDownload",
+   "name": "All records (combined CSV)",
+   "encodingFormat": "text/csv",
+   "contentUrl": "https://winecoolermike.github.io/sitingdash/downloads/ohio-pilot-all-records.csv"
+  },
+  {
+   "@type": "DataDownload",
+   "name": "Risk scores with components",
+   "encodingFormat": "application/json",
+   "contentUrl": "https://winecoolermike.github.io/sitingdash/data/risk-scores.json"
+  },
+  {
+   "@type": "DataDownload",
+   "name": "Risk rubric constants",
+   "encodingFormat": "application/json",
+   "contentUrl": "https://winecoolermike.github.io/sitingdash/data/risk-rubric.json"
+  }
+ ]
+}
+</script>
 </head>
 <body>
-  <a class="skip" href="#board">Skip to scoreboard</a>
-
-  <div class="scan" aria-hidden="true"></div>
-
-  <header class="mast">
-    <div class="mast-row">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">◆</span>
-        <h1>SitingDash</h1>
-        <span class="pill pilot">Ohio Pilot</span>
-      </div>
-      <div class="mast-meta" id="mast-meta">
-        <span class="src-state" id="src-state">BOOTING…</span>
-      </div>
-    </div>
-    <p class="value-prop">A county scoreboard of how siting decisions were made — project outcomes, ballot tallies, council votes, sentiment, and red flags.</p>
-  </header>
-
-  <div class="await-banner" id="feed-banner" role="status">
-    <span class="pulse" aria-hidden="true"></span>
-    <div><strong>LOADING SITINGINTEL FEED…</strong></div>
-  </div>
-
-  <div class="legend-bar" aria-label="Data class legend">
-    <span class="badge fact">Fact</span> official record
-    <span class="sep">·</span>
-    <span class="badge inference">Inference</span> derived judgment
-    <span class="sep">·</span>
-    <span class="badge unconfirmed">Unconfirmed</span> secondhand or single-source, not verified against an official/primary record
-    <span class="sep">·</span>
-    Severity is a SitingDash inference (rubric in SCHEMA.md)
-    <span class="sep">·</span>
-    Dates: last verified shown per row, converted to Pacific (PT) calendar date
-    <button type="button" class="notes-toggle" id="notes-toggle" aria-pressed="false">Expand all notes</button>
-  </div>
-
-  <div class="county-bar">
-    <div class="county-label">County</div>
-    <div class="county-switch" id="county-switch" role="tablist" aria-label="Ohio pilot counties">
-      <button type="button" role="tab" id="tab-licking-oh" data-county="licking-oh" aria-selected="true" aria-controls="board">Licking County, OH</button>
-      <button type="button" role="tab" id="tab-delaware-oh" data-county="delaware-oh" aria-selected="false" aria-controls="board">Delaware County, OH</button>
-    </div>
-    <div class="county-status" id="county-status">
-      <span id="county-name">Licking County, OH</span>
-      <span class="sep" aria-hidden="true">·</span>
-      <span class="verified" id="county-verified">LAST VERIFIED: AWAITING DATA</span>
-    </div>
-  </div>
-
-  <noscript>
-    <div class="await-banner noscript">JavaScript is required to load the SitingIntel feed and switch counties. Raw data: data/ohio-pilot.json.</div>
-  </noscript>
-
-  <main id="board" class="board">
-    <section class="card" id="sec-outcomes" aria-labelledby="h-outcomes">
-      <header class="card-head">
-        <div>
-          <p class="card-kicker">01 // Local record</p>
-          <h2 id="h-outcomes">Project Outcomes</h2>
-        </div>
-        <span class="stamp">AWAITING SITINGINTEL DATA</span>
-      </header>
-      <p class="card-lead">Data center projects, current status, and the official decision record where one exists. Record shows the vote on the final decision; — means no recorded vote in the feed.</p>
-      <div class="table-wrap" id="out-outcomes">
-        <table class="scoreboard">
-          <thead>
-            <tr>
-              <th>Project</th>
-              <th>Type</th>
-              <th>Status</th>
-              <th>Decision</th>
-              <th>Date</th>
-              <th>Body</th>
-              <th class="num">Record</th>
-              <th>Class</th>
-            </tr>
-          </thead>
-          <tbody id="body-outcomes">
-            <tr class="empty-row"><td colspan="8">Loading…</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <footer class="card-foot"><span class="verified" data-verified>LAST VERIFIED: AWAITING DATA</span></footer>
-    </section>
-
-    <section class="card" id="sec-actions" aria-labelledby="h-actions">
-      <header class="card-head">
-        <div>
-          <p class="card-kicker">02 // Rules on the books</p>
-          <h2 id="h-actions">Regulatory Actions</h2>
-        </div>
-        <span class="stamp">AWAITING SITINGINTEL DATA</span>
-      </header>
-      <p class="card-lead">Moratoria, zoning bans, ordinances, and policies affecting data centers. Moratoria and bans are highlighted.</p>
-      <div class="table-wrap" id="out-actions">
-        <table class="scoreboard">
-          <thead>
-            <tr>
-              <th>Action</th>
-              <th>Jurisdiction</th>
-              <th>Type</th>
-              <th>Date</th>
-              <th>Status</th>
-              <th>Vote</th>
-              <th>Effect</th>
-              <th>Class</th>
-            </tr>
-          </thead>
-          <tbody id="body-actions">
-            <tr class="empty-row"><td colspan="8">Loading…</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <footer class="card-foot"><span class="verified" data-verified>LAST VERIFIED: AWAITING DATA</span></footer>
-    </section>
-
-    <section class="card" id="sec-ballots" aria-labelledby="h-ballots">
-      <header class="card-head">
-        <div>
-          <p class="card-kicker">03 // Public vote</p>
-          <h2 id="h-ballots">Ballot Measures</h2>
-        </div>
-        <span class="stamp">AWAITING SITINGINTEL DATA</span>
-      </header>
-      <p class="card-lead">Measure titles, election dates, and yes/no tallies with certification status. Bars stay empty when the feed has no counts.</p>
-      <div id="out-ballots">
-        <p class="loading-note">Loading…</p>
-      </div>
-      <footer class="card-foot"><span class="verified" data-verified>LAST VERIFIED: AWAITING DATA</span></footer>
-    </section>
-
-    <section class="card" id="sec-council" aria-labelledby="h-council">
-      <header class="card-head">
-        <div>
-          <p class="card-kicker">04 // Official body</p>
-          <h2 id="h-council">Council Voting Records</h2>
-        </div>
-        <span class="stamp">AWAITING SITINGINTEL DATA</span>
-      </header>
-      <p class="card-lead">Meeting-level motions with tallies as recorded and roll calls where the minutes name members.</p>
-      <div id="out-council">
-        <p class="loading-note">Loading…</p>
-      </div>
-      <footer class="card-foot"><span class="verified" data-verified>LAST VERIFIED: AWAITING DATA</span></footer>
-    </section>
-
-    <section class="card" id="sec-sentiment" aria-labelledby="h-sentiment">
-      <header class="card-head">
-        <div>
-          <p class="card-kicker">05 // Public signal</p>
-          <h2 id="h-sentiment">Sentiment Timeline</h2>
-        </div>
-        <span class="stamp">AWAITING SITINGINTEL DATA</span>
-      </header>
-      <p class="card-lead">Dated public-signal entries, oldest first. Each headline is sourced; the tone call is an analyst inference and labeled as such.</p>
-      <div class="table-wrap" id="out-sentiment">
-        <table class="scoreboard">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Where / when</th>
-              <th>Tone</th>
-              <th class="num">Vol</th>
-              <th>Headline</th>
-              <th>Class</th>
-            </tr>
-          </thead>
-          <tbody id="body-sentiment">
-            <tr class="empty-row"><td colspan="6">Loading…</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <footer class="card-foot"><span class="verified" data-verified>LAST VERIFIED: AWAITING DATA</span></footer>
-    </section>
-
-    <section class="card" id="sec-flags" aria-labelledby="h-flags">
-      <header class="card-head">
-        <div>
-          <p class="card-kicker">06 // Risk board</p>
-          <h2 id="h-flags">Red Flags</h2>
-        </div>
-        <span class="stamp">AWAITING SITINGINTEL DATA</span>
-      </header>
-      <p class="card-lead">Contradictions, gaps, and weakly sourced items, with the evidence behind each. Severity is a SitingDash inference from each flag's own text using the rubric in SCHEMA.md; flags no rule clearly matches show UNRATED.</p>
-      <div id="out-flags">
-        <p class="loading-note">Loading…</p>
-      </div>
-      <footer class="card-foot"><span class="verified" data-verified>LAST VERIFIED: AWAITING DATA</span></footer>
-    </section>
-
-    <section class="card" id="sec-benefits" aria-labelledby="h-benefits">
-      <header class="card-head">
-        <div>
-          <p class="card-kicker">07 // Comparables</p>
-          <h2 id="h-benefits">Community Benefit Precedents</h2>
-        </div>
-        <span class="stamp">AWAITING SITINGINTEL DATA</span>
-      </header>
-      <p class="card-lead">Abatements, PILOTs, and other community-benefit commitments attached to siting decisions.</p>
-      <div class="table-wrap" id="out-benefits">
-        <table class="scoreboard">
-          <thead>
-            <tr>
-              <th>Precedent</th>
-              <th>Project</th>
-              <th>Year</th>
-              <th>Commitment / terms</th>
-              <th>Status</th>
-              <th>Class</th>
-            </tr>
-          </thead>
-          <tbody id="body-benefits">
-            <tr class="empty-row"><td colspan="6">Loading…</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <footer class="card-foot"><span class="verified" data-verified>LAST VERIFIED: AWAITING DATA</span></footer>
-    </section>
-  </main>
-
-  <footer class="site-foot">
-    <p><strong>SitingDash</strong> Ohio pilot. Research snapshot compiled by SitingIntel from public documents and local news. Static HTML/CSS/JS. Raw data: <a href="data/ohio-pilot.json">data/ohio-pilot.json</a>.</p>
-    <p>Not legal, financial, or political advice. The feed is partial: blanks mean a value was not found in a source, not zero. Election results marked unofficial may change at canvass.</p>
-    <p class="foot-meta" id="foot-meta">schema sitingdash-pilot</p>
-  </footer>
-
-  <script src="js/app.js" defer></script>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+ <div class="wrap head-row">
+  <a class="logo" href=""><span class="logo-mark" aria-hidden="true">▚</span><span class="logo-text">SitingDash</span></a>
+  <p class="tagline">Where data centers get approved, stalled or stopped, with every claim sourced and dated.</p>
+  <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" hidden>
+   <span class="tt-ico" aria-hidden="true">◐</span> <span class="tt-label">Theme: Civic</span></button>
+ </div>
+ <nav class="wrap county-nav" aria-label="Counties"><a href="" aria-current="page">Ohio overview</a><a href="licking-oh/">Licking County</a><a href="delaware-oh/">Delaware County</a></nav>
+</header>
+<main id="main" class="wrap">
+<script>(function(){var h=(location.hash||'').slice(1);if(h==='licking-oh'||h==='delaware-oh'){location.replace('./'+h+'/');}})();</script>
+<div class="banner" role="note"><span class="badge chip-status">PARTIAL</span> <span class="badge chip-status">RESEARCH SNAPSHOT</span> Research snapshot covering 2020-01-01 to 2026-11-26 (refreshed 2026-11-26). Nov 3, 2026 results for Pataskala, Granville and Sunbury are certified (Nov 23, 2026). Records sourced secondhand are labeled &#x27;unconfirmed&#x27;. Severity is a rubric-based inference; unrated flags are null. Feed: SitingIntel schema 0.2.0, generated <time datetime="2026-11-26T00:00:00Z">2026-11-25 16:00 PT</time>.</div>
+<section class="card hero" aria-labelledby="h-ov">
+ <h1 id="h-ov">Ohio pilot: Licking and Delaware counties</h1>
+ <p class="lede">SitingDash tracks where data centers get approved, stalled or stopped: project outcomes, moratoria and bans, ballot results, council votes, public sentiment and red flags. Every record shows whether it is a fact, an inference or unconfirmed, with sources and a last-verified date.</p>
+ <div class="risk-block">
+  <div class="risk-head"><span class="risk-k">Ohio pilot risk</span><span class="pill risk-pill lvl-elevated big"><span class="swatch pat-hatch" aria-hidden="true"></span><span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="off"></i><i class="off"></i></span><span class="pill-text">Elevated · <span class="num">59</span></span></span><span class="badge est"><span class="ico" aria-hidden="true">≈</span>SitingDash estimate (inference)</span></div>
+  <p class="plain">Mean of the two county scores: Licking 65 and Delaware 52. Each county counts equally.</p>
+  <div class="scale" role="img" aria-label="Risk scale: Low 0-19, Guarded 20-39, Elevated 40-59, High 60-79, Severe 80-100. Current: Elevated 59"><div class="seg"><span class="bar lvl-low pat-dots"></span><span class="seg-label">Low</span><span class="seg-range num">0–19</span></div><div class="seg"><span class="bar lvl-guarded pat-sparse-hatch"></span><span class="seg-label">Guarded</span><span class="seg-range num">20–39</span></div><div class="seg cur"><span class="bar lvl-elevated pat-hatch"></span><span class="seg-label">▼ Elevated</span><span class="seg-range num">40–59</span></div><div class="seg"><span class="bar lvl-high pat-cross-hatch"></span><span class="seg-label">High</span><span class="seg-range num">60–79</span></div><div class="seg"><span class="bar lvl-severe pat-solid"></span><span class="seg-label">Severe</span><span class="seg-range num">80–100</span></div></div>
+ </div>
+</section>
+<section aria-labelledby="h-counties"><h2 id="h-counties" class="sr-only">Counties</h2><div class="grid2"><article class="card county-card" aria-labelledby="h-licking-oh">
+<h3 id="h-licking-oh"><a href="licking-oh/">Licking County</a></h3>
+<div class="risk-head"><span class="pill risk-pill lvl-high big"><span class="swatch pat-cross-hatch" aria-hidden="true"></span><span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="off"></i></span><span class="pill-text">High · <span class="num">65</span></span></span><span class="badge est"><span class="ico" aria-hidden="true">≈</span>SitingDash estimate (inference)</span></div>
+<p class="plain">Driven mostly by 2 enacted moratoria or bans; also 4 ballot ban measures (passed or pending) (1 unconfirmed, counted at half weight) and 3 denied, withdrawn or blocked items (1 unconfirmed, counted at half weight).</p>
+<p class="muted small"><span class="num">120</span> records · last verified <time datetime="2026-11-26">2026-11-26</time> (PT date)</p>
+<details class="notes score-details"><summary>Score breakdown</summary><div class="table-wrap"><table class="data score-table"><caption class="sr-only">Risk score components for Licking County</caption><thead><tr><th scope="col">Component</th><th scope="col">Inputs from records</th><th scope="col" class="r">Raw</th><th scope="col" class="r">Cap</th><th scope="col" class="r">Points</th></tr></thead><tbody><tr><th scope="row">Enacted moratoria and bans<div class="muted small">Regulatory actions of type moratorium or zoning_ban whose status is in_effect.</div></th><td><ul class="kv"><li><a href="licking-oh/#licking-oh-action-03">action-03</a> <span class="badge cls cls-fact" title="Stated in a cited primary or first-hand source"><span class="ico" aria-hidden="true">✓</span>FACT</span> <span class="num">10×1.0 = 10.0</span></li><li><a href="licking-oh/#licking-oh-action-04">action-04</a> <span class="badge cls cls-fact" title="Stated in a cited primary or first-hand source"><span class="ico" aria-hidden="true">✓</span>FACT</span> <span class="num">10×1.0 = 10.0</span></li></ul></td><td class="r"><span class="num">20</span></td><td class="r"><span class="num">25</span></td><td class="r"><b class="num">20</b></td></tr><tr><th scope="row">Pending or unverified moratoria and bans<div class="muted small">Regulatory actions of type moratorium or zoning_ban whose status is pending, proposed or unverified.</div></th><td><span class="muted">none in records</span></td><td class="r"><span class="num">0</span></td><td class="r"><span class="num">10</span></td><td class="r"><b class="num">0</b></td></tr><tr><th scope="row">Ballot measures to ban data centers<div class="muted small">Ballot measures whose title says ban or prohibit: passed = 8 points, pending (not yet voted) = 3 points.</div></th><td><ul class="kv"><li><a href="licking-oh/#licking-oh-ballot-02">ballot-02</a> <span class="badge cls cls-fact" title="Stated in a cited primary or first-hand source"><span class="ico" aria-hidden="true">✓</span>FACT</span> <span class="num">8×1.0 = 8.0</span></li><li><a href="licking-oh/#licking-oh-ballot-03">ballot-03</a> <span class="badge cls cls-fact" title="Stated in a cited primary or first-hand source"><span class="ico" aria-hidden="true">✓</span>FACT</span> <span class="num">8×1.0 = 8.0</span></li><li><a href="licking-oh/#licking-oh-ballot-04">ballot-04</a> <span class="badge cls cls-fact" title="Stated in a cited primary or first-hand source"><span class="ico" aria-hidden="true">✓</span>FACT</span> <span class="num">3×1.0 = 3.0</span></li><li><a href="licking-oh/#licking-oh-ballot-05">ballot-05</a> <span class="badge cls cls-unconfirmed" title="Secondhand, reported-only, tracker/aggregator, estimate or otherwise unverified"><span class="ico" aria-hidden="true">?</span>UNCONFIRMED</span> <span class="num">3×0.5 = 1.5</span></li></ul></td><td class="r"><span class="num">20.5</span></td><td class="r"><span class="num">20</span></td><td class="r"><b class="num">20</b> <span class="small">(capped)</span></td></tr><tr><th scope="row">Denials, withdrawals and blocked projects<div class="muted small">Project outcomes with status denied (6), moratorium (project held by a moratorium, 4) or withdrawn (3); zoning map amendments or rezonings denied (3).</div></th><td><ul class="kv"><li><a href="licking-oh/#licking-oh-outcome-10">outcome-10</a> <span class="badge cls cls-unconfirmed" title="Secondhand, reported-only, tracker/aggregator, estimate or otherwise unverified"><span class="ico" aria-hidden="true">?</span>UNCONFIRMED</span> <span class="num">6×0.5 = 3.0</span></li><li><a href="licking-oh/#licking-oh-outcome-17">outcome-17</a> <span class="badge cls cls-fact" title="Stated in a cited primary or first-hand source"><span class="ico" aria-hidden="true">✓</span>FACT</span> <span class="num">3×1.0 = 3.0</span></li><li><a href="licking-oh/#licking-oh-action-02">action-02</a> <span class="badge cls cls-fact" title="Stated in a cited primary or first-hand source"><span class="ico" aria-hidden="true">✓</span>FACT</span> <span class="num">3×1.0 = 3.0</span></li></ul></td><td class="r"><span class="num">9</span></td><td class="r"><span class="num">12</span></td><td class="r"><b class="num">9</b></td></tr><tr><th scope="row">Appeals and litigation<div class="muted small">Red flags rated under severity rule H4 (litigation or an appeal affecting a project).</div></th><td><ul class="kv"><li><a href="licking-oh/#licking-oh-flag-09">flag-09</a> <span class="badge cls cls-fact" title="Stated in a cited primary or first-hand source"><span class="ico" aria-hidden="true">✓</span>FACT</span> <span class="num">5×1.0 = 5.0</span></li></ul></td><td class="r"><span class="num">5</span></td><td class="r"><span class="num">10</span></td><td class="r"><b class="num">5</b></td></tr><tr><th scope="row">Other rated red flags<div class="muted small">Red flags by severity, excluding H4 flags already counted under appeals: high 3, medium 1.5, low 0.5. Unrated flags score 0.</div></th><td><ul class="kv"><li><a href="licking-oh/#licking-oh-flag-27">flag-27</a> <span class="badge cls cls-unconfirmed" title="Secondhand, reported-only, tracker/aggregator, estimate or otherwise unverified"><span class="ico" aria-hidden="true">?</span>UNCONFIRMED</span> <span class="num">1.5×0.5 = 0.75</span></li><li><a href="licking-oh/#licking-oh-flag-28">flag-28</a> <span class="badge cls cls-unconfirmed" title="Secondhand, reported-only, tracker/aggregator, estimate or otherwise unverified"><span class="ico" aria-hidden="true">?</span>UNCONFIRMED</span> <span class="num">1.5×0.5 = 0.75</span></li><li><a href="licking-oh/#licking-oh-flag-32">flag-32</a> <span class="badge cls cls-unconfirmed" title="Secondhand, reported-only, tracker/aggregator, estimate or otherwise unverified"><span class="ico" aria-hidden="true">?</span>UNCONFIRMED</span> <span class="num">1.5×0.5 = 0.75</span></li><li><a href="licking-oh/#licking-oh-flag-41">flag-41</a> <span class="badge cls cls-unconfirmed" title="Secondhand, reported-only, tracker/aggregator, estimate or otherwise unverified"><span class="ico" aria-hidden="true">?</span>UNCONFIRMED</span> <span class="num">1.5×0.5 = 0.75</span></li></ul></td><td class="r"><span class="num">3</span></td><td class="r"><span class="num">10</span></td><td class="r"><b class="num">3</b></td></tr><tr><th scope="row">Opposition sentiment share<div class="muted small">Share of sentiment-timeline entries whose tone contains &#x27;oppos&#x27; (oppose, opposed, strongly_opposed …), each entry weighted by its confidence multiplier, times the maximum. Tone calls are SitingIntel analyst inferences.</div></th><td>8 of 14 entries lean opposed (weighted share 59.3%)<details class="notes"><summary>Entries</summary><p><a href="licking-oh/#licking-oh-sentiment-01">sentiment-01</a>, <a href="licking-oh/#licking-oh-sentiment-02">sentiment-02</a>, <a href="licking-oh/#licking-oh-sentiment-03">sentiment-03</a>, <a href="licking-oh/#licking-oh-sentiment-04">sentiment-04</a>, <a href="licking-oh/#licking-oh-sentiment-07">sentiment-07</a>, <a href="licking-oh/#licking-oh-sentiment-08">sentiment-08</a>, <a href="licking-oh/#licking-oh-sentiment-09">sentiment-09</a>, <a href="licking-oh/#licking-oh-sentiment-10">sentiment-10</a></p></details></td><td class="r"><span class="num">7.7</span></td><td class="r"><span class="num">13</span></td><td class="r"><b class="num">7.7</b></td></tr></tbody><tfoot><tr><th scope="row" colspan="4">Total (rounded, 0–100)</th><td class="r"><b class="num">65</b></td></tr></tfoot></table></div></details>
+<p><a class="btn" href="licking-oh/">Open Licking County →</a></p>
+</article><article class="card county-card" aria-labelledby="h-delaware-oh">
+<h3 id="h-delaware-oh"><a href="delaware-oh/">Delaware County</a></h3>
+<div class="risk-head"><span class="pill risk-pill lvl-elevated big"><span class="swatch pat-hatch" aria-hidden="true"></span><span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="off"></i><i class="off"></i></span><span class="pill-text">Elevated · <span class="num">52</span></span></span><span class="badge est"><span class="ico" aria-hidden="true">≈</span>SitingDash estimate (inference)</span></div>
+<p class="plain">Driven mostly by 2 enacted moratoria or bans (1 unconfirmed, counted at half weight); also 12 of 19 sentiment entries lean opposed and 1 ballot ban measure (passed or pending).</p>
+<p class="muted small"><span class="num">91</span> records · last verified <time datetime="2026-11-26">2026-11-26</time> (PT date)</p>
+<details class="notes score-details"><summary>Score breakdown</summary><div class="table-wrap"><table class="data score-table"><caption class="sr-only">Risk score components for Delaware County</caption><thead><tr><th scope="col">Component</th><th scope="col">Inputs from records</th><th scope="col" class="r">Raw</th><th scope="col" class="r">Cap</th><th scope="col" class="r">Points</th></tr></thead><tbody><tr><th scope="row">Enacted moratoria and bans<div class="muted small">Regulatory actions of type moratorium or zoning_ban whose status is in_effect.</div></th><td><ul class="kv"><li><a href="delaware-oh/#delaware-oh-action-01">action-01</a> <span class="badge cls cls-fact" title="Stated in a cited primary or first-hand source"><span class="ico" aria-hidden="true">✓</span>FACT</span> <span class="num">10×1.0 = 10.0</span></li><li><a href="delaware-oh/#delaware-oh-action-02">action-02</a> <span class="badge cls cls-unconfirmed" title="Secondhand, reported-only, tracker/aggregator, estimate or otherwise unverified"><span class="ico" aria-hidden="true">?</span>UNCONFIRMED</span> <span class="num">10×0.5 = 5.0</span></li></ul></td><td class="r"><span class="num">15</span></td><td class="r"><span class="num">25</span></td><td class="r"><b class="num">15</b></td></tr><tr><th scope="row">Pending or unverified moratoria and bans<div class="muted small">Regulatory actions of type moratorium or zoning_ban whose status is pending, proposed or unverified.</div></th><td><ul class="kv"><li><a href="delaware-oh/#delaware-oh-action-03">action-03</a> <span class="badge cls cls-unconfirmed" title="Secondhand, reported-only, tracker/aggregator, estimate or otherwise unverified"><span class="ico" aria-hidden="true">?</span>UNCONFIRMED</span> <span class="num">4×0.5 = 2.0</span></li></ul></td><td class="r"><span class="num">2</span></td><td class="r"><span class="num">10</span></td><td class="r"><b class="num">2</b></td></tr><tr><th scope="row">Ballot measures to ban data centers<div class="muted small">Ballot measures whose title says ban or prohibit: passed = 8 points, pending (not yet voted) = 3 points.</div></th><td><ul class="kv"><li><a href="delaware-oh/#delaware-oh-ballot-01">ballot-01</a> <span class="badge cls cls-fact" title="Stated in a cited primary or first-hand source"><span class="ico" aria-hidden="true">✓</span>FACT</span> <span class="num">8×1.0 = 8.0</span></li></ul></td><td class="r"><span class="num">8</span></td><td class="r"><span class="num">20</span></td><td class="r"><b class="num">8</b></td></tr><tr><th scope="row">Denials, withdrawals and blocked projects<div class="muted small">Project outcomes with status denied (6), moratorium (project held by a moratorium, 4) or withdrawn (3); zoning map amendments or rezonings denied (3).</div></th><td><ul class="kv"><li><a href="delaware-oh/#delaware-oh-outcome-01">outcome-01</a> <span class="badge cls cls-unconfirmed" title="Secondhand, reported-only, tracker/aggregator, estimate or otherwise unverified"><span class="ico" aria-hidden="true">?</span>UNCONFIRMED</span> <span class="num">4×0.5 = 2.0</span></li><li><a href="delaware-oh/#delaware-oh-outcome-02">outcome-02</a> <span class="badge cls cls-fact" title="Stated in a cited primary or first-hand source"><span class="ico" aria-hidden="true">✓</span>FACT</span> <span class="num">4×1.0 = 4.0</span></li></ul></td><td class="r"><span class="num">6</span></td><td class="r"><span class="num">12</span></td><td class="r"><b class="num">6</b></td></tr><tr><th scope="row">Appeals and litigation<div class="muted small">Red flags rated under severity rule H4 (litigation or an appeal affecting a project).</div></th><td><ul class="kv"><li><a href="delaware-oh/#delaware-oh-flag-09">flag-09</a> <span class="badge cls cls-unconfirmed" title="Secondhand, reported-only, tracker/aggregator, estimate or otherwise unverified"><span class="ico" aria-hidden="true">?</span>UNCONFIRMED</span> <span class="num">5×0.5 = 2.5</span></li><li><a href="delaware-oh/#delaware-oh-flag-35">flag-35</a> <span class="badge cls cls-fact" title="Stated in a cited primary or first-hand source"><span class="ico" aria-hidden="true">✓</span>FACT</span> <span class="num">5×1.0 = 5.0</span></li></ul></td><td class="r"><span class="num">7.5</span></td><td class="r"><span class="num">10</span></td><td class="r"><b class="num">7.5</b></td></tr><tr><th scope="row">Other rated red flags<div class="muted small">Red flags by severity, excluding H4 flags already counted under appeals: high 3, medium 1.5, low 0.5. Unrated flags score 0.</div></th><td><ul class="kv"><li><a href="delaware-oh/#delaware-oh-flag-25">flag-25</a> <span class="badge cls cls-unconfirmed" title="Secondhand, reported-only, tracker/aggregator, estimate or otherwise unverified"><span class="ico" aria-hidden="true">?</span>UNCONFIRMED</span> <span class="num">3×0.5 = 1.5</span></li><li><a href="delaware-oh/#delaware-oh-flag-32">flag-32</a> <span class="badge cls cls-unconfirmed" title="Secondhand, reported-only, tracker/aggregator, estimate or otherwise unverified"><span class="ico" aria-hidden="true">?</span>UNCONFIRMED</span> <span class="num">3×0.5 = 1.5</span></li><li><a href="delaware-oh/#delaware-oh-flag-04">flag-04</a> <span class="badge cls cls-unconfirmed" title="Secondhand, reported-only, tracker/aggregator, estimate or otherwise unverified"><span class="ico" aria-hidden="true">?</span>UNCONFIRMED</span> <span class="num">1.5×0.5 = 0.75</span></li><li><a href="delaware-oh/#delaware-oh-flag-28">flag-28</a> <span class="badge cls cls-unconfirmed" title="Secondhand, reported-only, tracker/aggregator, estimate or otherwise unverified"><span class="ico" aria-hidden="true">?</span>UNCONFIRMED</span> <span class="num">1.5×0.5 = 0.75</span></li><li><a href="delaware-oh/#delaware-oh-flag-18">flag-18</a> <span class="badge cls cls-fact" title="Stated in a cited primary or first-hand source"><span class="ico" aria-hidden="true">✓</span>FACT</span> <span class="num">0.5×1.0 = 0.5</span></li></ul></td><td class="r"><span class="num">5</span></td><td class="r"><span class="num">10</span></td><td class="r"><b class="num">5</b></td></tr><tr><th scope="row">Opposition sentiment share<div class="muted small">Share of sentiment-timeline entries whose tone contains &#x27;oppos&#x27; (oppose, opposed, strongly_opposed …), each entry weighted by its confidence multiplier, times the maximum. Tone calls are SitingIntel analyst inferences.</div></th><td>12 of 19 entries lean opposed (weighted share 62.2%)<details class="notes"><summary>Entries</summary><p><a href="delaware-oh/#delaware-oh-sentiment-01">sentiment-01</a>, <a href="delaware-oh/#delaware-oh-sentiment-02">sentiment-02</a>, <a href="delaware-oh/#delaware-oh-sentiment-03">sentiment-03</a>, <a href="delaware-oh/#delaware-oh-sentiment-04">sentiment-04</a>, <a href="delaware-oh/#delaware-oh-sentiment-05">sentiment-05</a>, <a href="delaware-oh/#delaware-oh-sentiment-07">sentiment-07</a>, <a href="delaware-oh/#delaware-oh-sentiment-08">sentiment-08</a>, <a href="delaware-oh/#delaware-oh-sentiment-12">sentiment-12</a>, <a href="delaware-oh/#delaware-oh-sentiment-13">sentiment-13</a>, <a href="delaware-oh/#delaware-oh-sentiment-14">sentiment-14</a>, <a href="delaware-oh/#delaware-oh-sentiment-18">sentiment-18</a>, <a href="delaware-oh/#delaware-oh-sentiment-19">sentiment-19</a></p></details></td><td class="r"><span class="num">8.08</span></td><td class="r"><span class="num">13</span></td><td class="r"><b class="num">8.08</b></td></tr></tbody><tfoot><tr><th scope="row" colspan="4">Total (rounded, 0–100)</th><td class="r"><b class="num">52</b></td></tr></tfoot></table></div></details>
+<p><a class="btn" href="delaware-oh/">Open Delaware County →</a></p>
+</article></div></section>
+<section class="card" id="method" aria-labelledby="h-method">
+<h2 id="h-method">How this score works</h2>
+<p>The risk score is a <strong>SitingDash estimate (inference)</strong>, not a fact from any source. SitingIntel's records contain no score. <code>tools/build.py</code> computes it the same way every time from the records on the county pages, using the constants in <a href="data/risk-rubric.json">risk-rubric.json</a> (version 1.0.0). Higher means more local resistance or legal and regulatory friction for new data-center siting.</p>
+<ol>
+<li>Each component adds points for matching records. Each record counts at its confidence: fact ×1.0, inference ×0.5, unconfirmed ×0.5. Unconfirmed and inference inputs count at half weight.</li>
+<li>Each component is capped. The caps add up to 100.</li>
+<li>The total is rounded and mapped to five levels, always shown as a word, a pip count (1 to 5 filled bars) and a fill pattern as well as a color.</li>
+<li>Ohio pilot score = unweighted mean of the county scores (each county counts equally), rounded half up to a whole number, then mapped to the same five levels.</li>
+</ol>
+<div class="table-wrap"><table class="data"><caption class="sr-only">Score components and caps</caption><thead><tr><th scope="col">Component</th><th scope="col">What counts</th><th scope="col" class="r">Cap</th></tr></thead><tbody><tr><th scope="row">Enacted moratoria and bans</th><td>Regulatory actions of type moratorium or zoning_ban whose status is in_effect.</td><td class="r"><span class="num">25</span></td></tr><tr><th scope="row">Pending or unverified moratoria and bans</th><td>Regulatory actions of type moratorium or zoning_ban whose status is pending, proposed or unverified.</td><td class="r"><span class="num">10</span></td></tr><tr><th scope="row">Ballot measures to ban data centers</th><td>Ballot measures whose title says ban or prohibit: passed = 8 points, pending (not yet voted) = 3 points.</td><td class="r"><span class="num">20</span></td></tr><tr><th scope="row">Denials, withdrawals and blocked projects</th><td>Project outcomes with status denied (6), moratorium (project held by a moratorium, 4) or withdrawn (3); zoning map amendments or rezonings denied (3).</td><td class="r"><span class="num">12</span></td></tr><tr><th scope="row">Appeals and litigation</th><td>Red flags rated under severity rule H4 (litigation or an appeal affecting a project).</td><td class="r"><span class="num">10</span></td></tr><tr><th scope="row">Other rated red flags</th><td>Red flags by severity, excluding H4 flags already counted under appeals: high 3, medium 1.5, low 0.5. Unrated flags score 0.</td><td class="r"><span class="num">10</span></td></tr><tr><th scope="row">Opposition sentiment share</th><td>Share of sentiment-timeline entries whose tone contains &#x27;oppos&#x27; (oppose, opposed, strongly_opposed …), each entry weighted by its confidence multiplier, times the maximum. Tone calls are SitingIntel analyst inferences.</td><td class="r"><span class="num">13</span></td></tr></tbody></table></div>
+<h3>Levels</h3><ul class="levels"><li><span class="pill risk-pill lvl-low"><span class="swatch pat-dots" aria-hidden="true"></span><span class="pips" aria-hidden="true"><i class="on"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i></span><span class="pill-text">Low</span></span> <span class="num">0–19</span></li><li><span class="pill risk-pill lvl-guarded"><span class="swatch pat-sparse-hatch" aria-hidden="true"></span><span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="off"></i><i class="off"></i><i class="off"></i></span><span class="pill-text">Guarded</span></span> <span class="num">20–39</span></li><li><span class="pill risk-pill lvl-elevated"><span class="swatch pat-hatch" aria-hidden="true"></span><span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="off"></i><i class="off"></i></span><span class="pill-text">Elevated</span></span> <span class="num">40–59</span></li><li><span class="pill risk-pill lvl-high"><span class="swatch pat-cross-hatch" aria-hidden="true"></span><span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="off"></i></span><span class="pill-text">High</span></span> <span class="num">60–79</span></li><li><span class="pill risk-pill lvl-severe"><span class="swatch pat-solid" aria-hidden="true"></span><span class="pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="pill-text">Severe</span></span> <span class="num">80–100</span></li></ul>
+<p class="muted">Known limits: the same real-world event can appear in more than one record (for example, a moratorium and a red flag about it, or two flags about one appeal). Caps limit how much that can inflate a score. Severity ratings come from SitingIntel using the SitingDash rubric, or from SitingDash where noted, and are always inferences.</p>
+</section>
+<section class="card" aria-labelledby="h-counts"><h2 id="h-counts">What is in the data</h2>
+<div class="table-wrap"><table class="data"><caption class="sr-only">Record counts by section and county</caption><thead><tr><th scope="col">Section</th><th scope="col" class="r">Licking County</th><th scope="col" class="r">Delaware County</th><th scope="col" class="r">Total</th></tr></thead>
+<tbody><tr><th scope="row">Project Outcomes</th><td class="r"><span class="num">18</span></td><td class="r"><span class="num">5</span></td><td class="r"><b class="num">23</b></td></tr><tr><th scope="row">Regulatory Actions</th><td class="r"><span class="num">6</span></td><td class="r"><span class="num">12</span></td><td class="r"><b class="num">18</b></td></tr><tr><th scope="row">Ballot Measures</th><td class="r"><span class="num">6</span></td><td class="r"><span class="num">1</span></td><td class="r"><b class="num">7</b></td></tr><tr><th scope="row">Council Voting Records</th><td class="r"><span class="num">21</span></td><td class="r"><span class="num">11</span></td><td class="r"><b class="num">32</b></td></tr><tr><th scope="row">Sentiment Timeline</th><td class="r"><span class="num">14</span></td><td class="r"><span class="num">19</span></td><td class="r"><b class="num">33</b></td></tr><tr><th scope="row">Red Flags</th><td class="r"><span class="num">41</span></td><td class="r"><span class="num">37</span></td><td class="r"><b class="num">78</b></td></tr><tr><th scope="row">Community Benefit Precedents</th><td class="r"><span class="num">14</span></td><td class="r"><span class="num">6</span></td><td class="r"><b class="num">20</b></td></tr></tbody><tfoot><tr><th scope="row">All records</th><td class="r"><b class="num">120</b></td><td class="r"><b class="num">91</b></td><td class="r"><b class="num">211</b></td></tr></tfoot></table></div>
+<p><span class="badge cls cls-fact" title="Stated in a cited primary or first-hand source"><span class="ico" aria-hidden="true">✓</span>FACT</span> <span class="num">127</span> · <span class="badge cls cls-inference" title="Analyst judgment, not a stated fact"><span class="ico" aria-hidden="true">≈</span>INFERENCE</span> <span class="num">2</span> · <span class="badge cls cls-unconfirmed" title="Secondhand, reported-only, tracker/aggregator, estimate or otherwise unverified"><span class="ico" aria-hidden="true">?</span>UNCONFIRMED</span> <span class="num">82</span>. SitingIntel now labels unconfirmed records and rates severity itself. The SitingDash overlay applies <span class="num">0</span> overrides: its earlier 80 relabels, 9 severity ratings and 2 source fixes are now in SitingIntel's feed and were retired (<a href="data/sitingdash-overrides.json">details</a>).</p>
+</section>
+<section class="card" id="downloads" aria-labelledby="h-dl"><h2 id="h-dl">Downloads</h2>
+<ul class="dl"><li><a href="data/ohio-pilot.json">Raw SitingIntel JSON, schema 0.2.0</a></li><li><a href="data/sitingdash-overrides.json">SitingDash overlay JSON</a></li><li><a href="downloads/ohio-pilot-all-records.csv" download>All 211 records (combined CSV)</a></li><li><a href="data/risk-scores.json">Risk scores with components (JSON)</a></li><li><a href="data/risk-rubric.json">Risk rubric constants (JSON)</a></li><li><a href="licking-oh/#downloads">Licking County CSVs (7 sections)</a></li><li><a href="delaware-oh/#downloads">Delaware County CSVs (7 sections)</a></li></ul></section>
+</main>
+<footer class="site-foot"><div class="wrap">
+<p>SitingDash Ohio pilot · Data compiled by SitingIntel from public documents and local news (no paid sources). Labels, severity and risk scores are SitingDash inferences, documented in <a href="https://github.com/winecoolermike/sitingdash/blob/main/SCHEMA.md">SCHEMA.md</a>. Built <time datetime="2026-11-26">2026-11-26</time> (PT).</p>
+<p><a href="data/ohio-pilot.json">Raw JSON</a> · <a href="data/sitingdash-overrides.json">SitingDash overlay</a> · <a href="data/risk-rubric.json">Risk rubric</a> · <a href="data/risk-scores.json">Risk scores</a> · <a href="downloads/ohio-pilot-all-records.csv">All records (CSV)</a> · <a href="https://github.com/winecoolermike/sitingdash">Source code</a></p>
+</div></footer>
+<script src="js/app.js" defer></script>
 </body>
 </html>
